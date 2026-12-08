@@ -5,6 +5,41 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Keuangan - Forum RT De Marrakesh</title>
     <script>
+      // === JEMBATAN OTOMATIS GITHUB PAGES KE GOOGLE APPS SCRIPT ===
+const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbwg-YTRNZ9ee3ie3L247GGv2PZ5RRDxZPh65XJ-kkwR3hJZK3lTODavX383Cmqf8uLS/exec";
+
+if (typeof window.google === "undefined" || !window.google.script || !window.google.script.run) {
+  const createRunner = (onSuccess = null, onFailure = null) => {
+    return new Proxy({}, {
+      get(_, prop) {
+        if (prop === "withSuccessHandler") {
+          return (cb) => createRunner(cb, onFailure);
+        }
+        if (prop === "withFailureHandler") {
+          return (cb) => createRunner(onSuccess, cb);
+        }
+        return (...args) => {
+          fetch(GAS_WEBAPP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: String(prop), args: args })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (typeof onSuccess === "function") onSuccess(data);
+          })
+          .catch(err => {
+            if (typeof onFailure === "function") onFailure(err);
+            else console.error("GAS Error:", err);
+          });
+        };
+      }
+    });
+  };
+  window.google = { script: { run: createRunner() } };
+}
+// ============================================================
+
     (function() {
       var d = document;
       var s = d.createElement('script');
