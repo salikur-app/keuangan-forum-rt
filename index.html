@@ -1050,7 +1050,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       const dataCoa = (window.daftarCoaGlobal && window.daftarCoaGlobal.length > 0) ? window.daftarCoaGlobal : COA_RESMI_FORUM;
       const csvSelects = document.querySelectorAll('select.csv-select, select[id^="coaSelect_"]');
 
-      const kamusCoa = [
+            const kamusCoa = [
         { kode: '8.02', kunci: ['pajak bunga', 'tax', 'pajak atas bunga'] },
         { kode: '7.01', kunci: ['bunga bank', 'pendapatan bunga', 'bunga rekening'] },
         { kode: '8.01', kunci: ['biaya transaksi', 'biaya transfer', 'biaya adm', 'administrasi bank', 'admin bank', 'biaya bulanan'] },
@@ -1062,13 +1062,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         { kode: '4.02', kunci: ['sukarela', 'iuran sukarela'] },
         { kode: '4.03', kunci: ['donasi tali asih', 'terima tali asih', 'sumbangan tali asih'] },
         { kode: '4.04', kunci: ['swadaya', 'pendapatan swadaya'] },
-        { kode: '4.05', kunci: ['pendapatan barrier', 'akses gate', 'kartu gate', 'barrier gate', 'kartu akses"] },
+        { kode: '4.05', kunci: ['pendapatan barrier', 'akses gate', 'kartu gate', 'barrier gate', 'kartu akses'] },
         { kode: '4.06', kunci: ['kompensasi'] },
         { kode: '5.08', kunci: ['thr', 'tunjangan hari raya'] },
         { kode: '5.09', kunci: ['bonus security', 'insentif security', 'bonus satpam', 'insentif satpam'] },
-        { kode: '5.01', kunci: ['gaji security', 'upah security', 'gaji satpam', 'upah satpam', 'gaji'] },
         { kode: '5.02', kunci: ['sampah', 'petugas sampah', 'kebersihan'] },
         { kode: '5.03', kunci: ['taman', 'petugas taman', 'tukang kebun', 'rumput'] },
+        { kode: '5.01', kunci: ['gaji security', 'upah security', 'gaji satpam', 'upah satpam', 'gaji'] },
         { kode: '5.04', kunci: ['posyandu'] },
         { kode: '5.05', kunci: ['iuran rw', 'setoran rw', 'kas rw'] },
         { kode: '5.06', kunci: ['penyaluran tali asih', 'tali asih', 'santunan'] },
@@ -1080,7 +1080,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         { kode: '6.05', kunci: ['perlengkapan pos', 'pos satpam', 'pos security', 'ht', 'senter', 'dispenser pos'] },
         { kode: '6.06', kunci: ['kamtibmas', 'babinsa', 'bhabinkamtibmas', 'binmas', 'polsek', 'koordinasi'] },
         { kode: '6.07', kunci: ['atk', 'alat tulis', 'fotokopi', 'fotocopy', 'print', 'kertas', 'tinta', 'materai'] },
-        { kode: '6.08', kunci: ['konsumsi', 'logistik', 'lauk', 'makan', 'minum', 'snack', 'air mineral', 'galon', 'kopi' , 'beras'] },
+        { kode: '6.08', kunci: ['konsumsi', 'logistik', 'lauk', 'makan', 'minum', 'snack', 'air mineral', 'galon', 'kopi', 'beras'] },
         { kode: '6.09', kunci: ['pemeliharaan fasum', 'perbaikan fasum', 'lampu jalan', 'pju', 'saluran', 'got'] },
         { kode: '6.10', kunci: ['material', 'semen', 'pasir', 'cat', 'kuas', 'pipa', 'besi', 'baut', 'bangunan'] },
         { kode: '6.11', kunci: ['transportasi', 'dinas', 'ongkos', 'tol', 'parkir', 'grab', 'gojek'] },
