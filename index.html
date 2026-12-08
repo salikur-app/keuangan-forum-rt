@@ -1011,7 +1011,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
 
     window.daftarCoaGlobal = dataCoa;
 
-    // Ambil khusus <select> di Tab 2 (bukan select.csv-select milik Tab 1)
+       // Ambil khusus <select> di Tab 2 (bukan select.csv-select milik Tab 1)
     const tab2Selects = Array.from(document.querySelectorAll('#adminWorkspace select')).filter(function(s) {
       return !s.classList.contains('csv-select') && !s.id.startsWith('coaSelect_');
     });
