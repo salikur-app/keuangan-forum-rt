@@ -1111,52 +1111,6 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     });
   };
 
-        // PRIORITAS 2: Cocokkan langsung frasa/unsur kata dari Nama COA (seperti "beban konsumsi", "kasbon", "sampah", dll.)
-        if (!defKode) {
-          const kataUmum = ['beban', 'pendapatan', 'pengeluaran', 'penyaluran', 'pembelian', 'insentif', 'piutang', 'dana', 'iuran', 'dan', 'atas', 'bank'];
-          let skorTertinggi = 0;
-          for (let i = 0; i < dataCoa.length; i++) {
-            const namaCoa = String(dataCoa[i].nama || '').toLowerCase();
-            // Cek jika 2 kata berurutan dari nama COA muncul persis di uraian (contoh: "beban konsumsi", "tali asih", "barrier gate")
-            const kataArr = namaCoa.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
-            for (let k = 0; k < kataArr.length - 1; k++) {
-              const frasa2Kata = kataArr[k] + ' ' + kataArr[k + 1];
-              if (teksUraian.includes(frasa2Kata) && frasa2Kata.length > skorTertinggi) {
-                skorTertinggi = frasa2Kata.length;
-                defKode = dataCoa[i].kode;
-              }
-            }
-            // Cek kecocokan kata kunci spesifik (panjang >= 5 huruf dan bukan kata awalan umum)
-            if (skorTertinggi === 0) {
-              for (let k = 0; k < kataArr.length; k++) {
-                const w = kataArr[k];
-                if (w.length >= 5 && !kataUmum.includes(w) && teksUraian.includes(w)) {
-                  defKode = dataCoa[i].kode;
-                  break;
-                }
-              }
-            }
-          }
-        }
-
-        // PRIORITAS 3: Aturan kata kunci khusus transaksi perbankan & operasional
-        if (!defKode) {
-          if (teksUraian.includes('bunga')) defKode = '7.01';
-          else if (teksUraian.includes('pajak') || teksUraian.includes('tax')) defKode = '8.02';
-          else if (teksUraian.includes('kasbon') || teksUraian.includes('cashbon')) defKode = '1.04';
-          else if (teksUraian.includes('biaya transaksi') || teksUraian.includes('biaya transfer') || teksUraian.includes('biaya adm') || teksUraian.includes('admin bank')) defKode = '8.01';
-          else if (teksUraian.includes('gaji') || teksUraian.includes('security') || teksUraian.includes('satpam')) defKode = '5.01';
-          else defKode = isMasuk ? '4.01' : '8.03';
-        }
-
-        sel.innerHTML = dataCoa.map(function(c) {
-          const dipilih = (c.kode === defKode) ? 'selected' : '';
-          return '<option value="' + c.kode + '|' + c.nama + '" ' + dipilih + '>' + c.kode + ' - ' + c.nama + '</option>';
-        }).join('');
-      }
-    });
-  };
-
   // Pantau perubahan DOM saat daftar transaksi Excel dirender ke layar
   const observerExcel = new MutationObserver(function() {
     window.isiDropdownPratinjauExcel();
