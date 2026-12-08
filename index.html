@@ -1017,11 +1017,11 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     });
 
     if (tab2Selects.length >= 3) {
-      tab2Selects.item(0).innerHTML = sumberList.map(function(c) {
+      tab2Selects[0].innerHTML = sumberList.map(function(c) {
         return '<option value="' + c.kode + '|' + c.nama + '">' + c.kode + ' - ' + c.nama + '</option>';
       }).join('');
 
-      const arusVal = String(tab2Selects.item(1).value || '').toLowerCase();
+      const arusVal = String(tab2Selects[1].value || '').toLowerCase();
       const isDebet = arusVal.includes('masuk') || arusVal.includes('debet');
 
       const coaTersaring = dataCoa.filter(function(c) {
@@ -1031,13 +1031,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         return k.startsWith('5.') || k.startsWith('6.') || k.startsWith('8.');
       });
 
-      tab2Selects.item(2).innerHTML = coaTersaring.map(function(c) {
+      tab2Selects[2].innerHTML = coaTersaring.map(function(c) {
         return '<option value="' + c.kode + '|' + c.nama + '">' + c.kode + ' - ' + c.nama + '</option>';
       }).join('');
 
-      if (!tab2Selects.item(1).dataset.boundArus) {
-        tab2Selects.item(1).dataset.boundArus = '1';
-        tab2Selects.item(1).addEventListener('change', function() {
+      if (!tab2Selects[1].dataset.boundArus) {
+        tab2Selects[1].dataset.boundArus = '1';
+        tab2Selects[1].addEventListener('change', function() {
           window.isiDropdownCoa();
         });
       }
