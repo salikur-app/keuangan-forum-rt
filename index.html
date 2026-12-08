@@ -1044,21 +1044,77 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     }
   };
 
-      // Fungsi khusus mengisi dropdown COA di pratinjau Excel (Tab 1) dengan pencocokan cerdas
+      // Fungsi khusus mengisi dropdown COA di pratinjau Excel (Tab 1) dengan pencocokan semua COA
   window.isiDropdownPratinjauExcel = function() {
     const dataCoa = (window.daftarCoaGlobal && window.daftarCoaGlobal.length > 0) ? window.daftarCoaGlobal : COA_RESMI_FORUM;
     const csvSelects = document.querySelectorAll('select.csv-select, select[id^="coaSelect_"]');
 
+    // Daftar kata kunci lengkap untuk seluruh 39 COA Forum RT
+    const kamusCoa = [
+      { kode: '8.02', kunci: ['pajak bunga', 'tax', 'pajak atas bunga'] },
+      { kode: '7.01', kunci: ['bunga bank', 'pendapatan bunga', 'bunga rekening'] },
+      { kode: '8.01', kunci: ['biaya transaksi', 'biaya transfer', 'biaya adm', 'administrasi bank', 'admin bank', 'biaya bulanan'] },
+      { kode: '1.03', kunci: ['pak ari', 'piutang pak ari', 'blok a'] },
+      { kode: '1.04', kunci: ['kasbon', 'cashbon', 'pinjaman security', 'pinjaman satpam'] },
+      { kode: '1.07', kunci: ['talangan', 'dana talangan'] },
+      { kode: '2.02', kunci: ['titipan', 'dana titipan'] },
+      { kode: '4.01', kunci: ['iuran paguyuban', 'ipl', 'iuran warga', 'iuran wajib'] },
+      { kode: '4.02', kunci: ['sukarela', 'iuran sukarela'] },
+      { kode: '4.03', kunci: ['donasi tali asih', 'terima tali asih', 'sumbangan tali asih'] },
+      { kode: '4.04', kunci: ['swadaya', 'pendapatan swadaya'] },
+      { kode: '4.05', kunci: ['pendapatan barrier', 'akses gate', 'kartu gate', 'stiker gate', 'pendapatan gate'] },
+      { kode: '4.06', kunci: ['kompensasi'] },
+      { kode: '5.08', kunci: ['thr', 'tunjangan hari raya'] },
+      { kode: '5.09', kunci: ['bonus security', 'insentif security', 'bonus satpam', 'insentif satpam'] },
+      { kode: '5.01', kunci: ['gaji security', 'upah security', 'gaji satpam', 'upah satpam', 'penggajian'] },
+      { kode: '5.02', kunci: ['sampah', 'petugas sampah', 'kebersihan'] },
+      { kode: '5.03', kunci: ['taman', 'petugas taman', 'tukang kebun', 'rumput'] },
+      { kode: '5.04', kunci: ['posyandu'] },
+      { kode: '5.05', kunci: ['iuran rw', 'setoran rw', 'kas rw'] },
+      { kode: '5.06', kunci: ['penyaluran tali asih', 'tali asih', 'santunan'] },
+      { kode: '5.07', kunci: ['kegiatan warga', 'acara warga', 'lomba', '17an', 'agustusan', 'halal bihalal'] },
+      { kode: '6.01', kunci: ['ketua forum', 'insentif ketua'] },
+      { kode: '6.02', kunci: ['bendahara forum', 'insentif bendahara'] },
+      { kode: '6.03', kunci: ['pic barrier', 'pic gate', 'insentif pic'] },
+      { kode: '6.04', kunci: ['listrik', 'token', 'pln', 'air fasum', 'pdam'] },
+      { kode: '6.05', kunci: ['perlengkapan pos', 'pos satpam', 'pos security', 'ht', 'senter', 'dispenser pos'] },
+      { kode: '6.06', kunci: ['kamtibmas', 'babinsa', 'bhabinkamtibmas', 'binmas', 'polsek', 'koordinasi'] },
+      { kode: '6.07', kunci: ['atk', 'alat tulis', 'fotokopi', 'fotocopy', 'print', 'kertas', 'tinta', 'materai'] },
+      { kode: '6.08', kunci: ['konsumsi', 'logistik', 'lauk', 'makan', 'minum', 'snack', 'air mineral', 'galon', 'kopi'] },
+      { kode: '6.09', kunci: ['pemeliharaan fasum', 'perbaikan fasum', 'lampu jalan', 'pju', 'saluran', 'got'] },
+      { kode: '6.10', kunci: ['material', 'semen', 'pasir', 'cat', 'kuas', 'pipa', 'besi', 'baut', 'bangunan'] },
+      { kode: '6.11', kunci: ['transportasi', 'dinas', 'ongkos', 'tol', 'parkir', 'grab', 'gojek'] },
+      { kode: '6.12', kunci: ['bensin', 'pertalite', 'pertamax', 'bbm', 'solar', 'spbu'] },
+      { kode: '6.13', kunci: ['kendaraan operasional', 'servis motor', 'service motor', 'oli', 'ban motor', 'bengkel'] },
+      { kode: '6.14', kunci: ['perawatan barrier', 'perbaikan barrier', 'servis gate', 'portal', 'palang'] },
+      { kode: '6.15', kunci: ['sosial', 'donasi kegiatan', 'duka', 'meninggal', 'sakit', 'jenguk', 'bencana'] },
+      { kode: '4.07', kunci: ['pendapatan lain'] },
+      { kode: '8.03', kunci: ['darurat', 'beban lain'] }
+    ];
+
     csvSelects.forEach(function(sel) {
       if (sel.options.length === 0) {
-        const card = sel.closest('.csv-item') || sel.parentElement;
-        const isMasuk = card && card.querySelector('.badge-in') !== null;
-        const inputKet = card ? card.querySelector('input[type="text"], textarea') : null;
-        const teksUraian = ((inputKet ? inputKet.value : '') + ' ' + (card ? card.innerText : '')).toLowerCase();
+        let card = sel.closest('.csv-item');
+        if (!card) {
+          let p = sel.parentElement;
+          while (p && p !== document.body) {
+            if (p.querySelector('input[type="text"], textarea')) {
+              card = p;
+              break;
+            }
+            p = p.parentElement;
+          }
+        }
+        if (!card) card = sel.parentElement;
+
+        const isMasuk = card && (card.querySelector('.badge-in') !== null || (card.innerText || '').includes('+ Rp'));
+        const semuaInput = card ? Array.from(card.querySelectorAll('input[type="text"], textarea')) : [];
+        const teksInput = semuaInput.map(function(inp) { return inp.value || ''; }).join(' ');
+        const teksUraian = (teksInput + ' ' + (card ? card.innerText : '')).toLowerCase();
 
         let defKode = null;
 
-        // PRIORITAS 1: Cek apakah di uraian tertulis Kode COA persis (contoh: 6.08, 1.04, 5.01)
+        // PRIORITAS 1: Cek jika di uraian tertulis Kode COA persis (contoh: 6.08, 1.04, 5.01)
         for (let i = 0; i < dataCoa.length; i++) {
           const kodeStr = String(dataCoa[i].kode || '').trim().toLowerCase();
           if (kodeStr && new RegExp('(?:^|[^0-9.])' + kodeStr.replace('.', '\\.') + '(?:[^0-9.]|$)').test(teksUraian)) {
@@ -1067,40 +1123,36 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           }
         }
 
-        // PRIORITAS 2: Cocokkan langsung frasa/unsur kata dari Nama COA (seperti "beban konsumsi", "kasbon", "sampah", dll.)
+        // PRIORITAS 2: Cocokkan dengan kamus lengkap 39 COA di atas
         if (!defKode) {
-          const kataUmum = ['beban', 'pendapatan', 'pengeluaran', 'penyaluran', 'pembelian', 'insentif', 'piutang', 'dana', 'iuran', 'dan', 'atas', 'bank'];
-          let skorTertinggi = 0;
+          for (let i = 0; i < kamusCoa.length; i++) {
+            const item = kamusCoa[i];
+            if (item.kunci.some(function(k) { return teksUraian.includes(k); })) {
+              defKode = item.kode;
+              break;
+            }
+          }
+        }
+
+        // PRIORITAS 3: Cocokkan frasa 2 kata dari nama COA resmi jika ada tambahan COA baru di sheet
+        if (!defKode) {
           for (let i = 0; i < dataCoa.length; i++) {
             const namaCoa = String(dataCoa[i].nama || '').toLowerCase();
             const kataArr = namaCoa.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
             for (let k = 0; k < kataArr.length - 1; k++) {
               const frasa2Kata = kataArr[k] + ' ' + kataArr[k + 1];
-              if (teksUraian.includes(frasa2Kata) && frasa2Kata.length > skorTertinggi) {
-                skorTertinggi = frasa2Kata.length;
+              if (teksUraian.includes(frasa2Kata)) {
                 defKode = dataCoa[i].kode;
+                break;
               }
             }
-            if (skorTertinggi === 0) {
-              for (let k = 0; k < kataArr.length; k++) {
-                const w = kataArr[k];
-                if (w.length >= 5 && !kataUmum.includes(w) && teksUraian.includes(w)) {
-                  defKode = dataCoa[i].kode;
-                  break;
-                }
-              }
-            }
+            if (defKode) break;
           }
         }
 
-        // PRIORITAS 3: Aturan kata kunci khusus transaksi perbankan & operasional
+        // Default akhir jika benar-benar transaksi umum tanpa kata kunci
         if (!defKode) {
-          if (teksUraian.includes('bunga')) defKode = '7.01';
-          else if (teksUraian.includes('pajak') || teksUraian.includes('tax')) defKode = '8.02';
-          else if (teksUraian.includes('kasbon') || teksUraian.includes('cashbon')) defKode = '1.04';
-          else if (teksUraian.includes('biaya transaksi') || teksUraian.includes('biaya transfer') || teksUraian.includes('biaya adm') || teksUraian.includes('admin bank')) defKode = '8.01';
-          else if (teksUraian.includes('gaji') || teksUraian.includes('security') || teksUraian.includes('satpam')) defKode = '5.01';
-          else defKode = isMasuk ? '4.01' : '8.03';
+          defKode = isMasuk ? '4.01' : '8.03';
         }
 
         sel.innerHTML = dataCoa.map(function(c) {
