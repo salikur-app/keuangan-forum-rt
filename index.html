@@ -497,15 +497,14 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       btn.disabled = false;
       btn.innerText = 'BUKA WORKSPACE';
 
-      if (json && json.status === 'success') {
-        daftarGlobal = json.;
+            if (json && json.status === 'success') {
+        daftarGlobal = json.coa || [];
         document.getElementById('pilihKasBank').innerHTML = json.kasBank.map(function(k) {
           return '<option value="' + k.kode + '|' + k.nama + '">' + k.kode + ' - ' + k.nama + '</option>';
         }).join('');
-        document.getElementById('pilih').innerHTML = json.coa.map(function(c) {
+        document.getElementById('pilihCoa').innerHTML = json.coa.map(function(c) {
           return '<option value="' + c.kode + '|' + c.nama + '">' + c.kode + ' - ' + c.nama + '</option>';
         }).join('');
-
         document.getElementById('adminLoginCard').classList.add('hidden');
         document.getElementById('adminWorkspace').classList.remove('hidden');
       } else {
