@@ -511,34 +511,34 @@ Terima kasih.
     for (let i = 0; i < labels.length; i++) {
       const m = Number(dataMasuk[i]) || 0;
       const k = Number(dataKeluar[i]) || 0;
-      const hMasuk = m > 0 ? Math.max(6, Math.round((m / maxVal) * 190)) : 3;
-      const hKeluar = k > 0 ? Math.max(6, Math.round((k / maxVal) * 190)) : 3;
+      const hMasuk = m > 0 ? Math.max(6, Math.round((m / maxVal) * 175)) : 3;
+      const hKeluar = k > 0 ? Math.max(6, Math.round((k / maxVal) * 175)) : 3;
 
       barsHtml +=
         '<div onclick="document.getElementById(\'pilihBulanWarga\').value=' + i + '; tampilkanDetailBulan(' + i + ');" ' +
-             'style="flex:1; min-width:44px; display:flex; flex-direction:column; align-items:center; cursor:pointer;" title="Klik untuk lihat rincian ' + labels[i] + '">' +
-          '<div style="height:220px; display:flex; align-items:flex-end; gap:4px; padding-bottom:6px;">' +
-            '<div style="display:flex; flex-direction:column; align-items:center;">' +
-              '<span style="font-size:10px; font-weight:700; color:#065f46; margin-bottom:3px;">' + formatJt(m) + '</span>' +
-              '<div style="width:14px; height:' + hMasuk + 'px; background:linear-gradient(180deg,#10b981,#065f46); border-radius:4px 4px 0 0;"></div>' +
+             'style="flex:0 0 68px; width:68px; display:flex; flex-direction:column; align-items:center; cursor:pointer; border-right:1px dashed #e7e5e4; padding:0 4px; box-sizing:border-box;" title="Klik untuk lihat rincian ' + labels[i] + '">' +
+          '<div style="height:205px; width:100%; display:flex; justify-content:center; align-items:flex-end; gap:6px; padding-bottom:6px;">' +
+            '<div style="width:24px; display:flex; flex-direction:column; align-items:center;">' +
+              '<span style="font-size:9px; font-weight:700; color:#065f46; margin-bottom:3px; white-space:nowrap; letter-spacing:-0.3px;">' + formatJt(m) + '</span>' +
+              '<div style="width:16px; height:' + hMasuk + 'px; background:linear-gradient(180deg,#10b981,#065f46); border-radius:4px 4px 0 0;"></div>' +
             '</div>' +
-            '<div style="display:flex; flex-direction:column; align-items:center;">' +
-              '<span style="font-size:10px; font-weight:700; color:#c2410c; margin-bottom:3px;">' + formatJt(k) + '</span>' +
-              '<div style="width:14px; height:' + hKeluar + 'px; background:linear-gradient(180deg,#f97316,#c2410c); border-radius:4px 4px 0 0;"></div>' +
+            '<div style="width:24px; display:flex; flex-direction:column; align-items:center;">' +
+              '<span style="font-size:9px; font-weight:700; color:#c2410c; margin-bottom:3px; white-space:nowrap; letter-spacing:-0.3px;">' + formatJt(k) + '</span>' +
+              '<div style="width:16px; height:' + hKeluar + 'px; background:linear-gradient(180deg,#f97316,#c2410c); border-radius:4px 4px 0 0;"></div>' +
             '</div>' +
           '</div>' +
-          '<div style="font-size:11px; font-weight:700; color:#44403c; border-top:1px solid #e7e5e4; width:100%; text-align:center; padding-top:6px;">' + labels[i] + '</div>' +
+          '<div style="font-size:11px; font-weight:800; color:#44403c; border-top:1px solid #d6d3d1; width:100%; text-align:center; padding-top:6px;">' + labels[i] + '</div>' +
         '</div>';
     }
 
     wadah.style.height = 'auto';
     wadah.innerHTML =
-      '<div style="display:flex; justify-content:center; gap:18px; margin-bottom:12px; font-size:12px; font-weight:700;">' +
+      '<div style="display:flex; justify-content:center; gap:18px; margin-bottom:10px; font-size:12px; font-weight:700;">' +
         '<span style="display:flex; align-items:center; gap:6px;"><i style="width:12px; height:12px; background:#059669; border-radius:3px; display:inline-block;"></i> Pemasukan</span>' +
         '<span style="display:flex; align-items:center; gap:6px;"><i style="width:12px; height:12px; background:#c2410c; border-radius:3px; display:inline-block;"></i> Pengeluaran</span>' +
       '</div>' +
-      '<div style="display:flex; gap:6px; overflow-x:auto; padding:8px 4px;">' + barsHtml + '</div>' +
-      '<div style="text-align:center; font-size:11px; color:#78716c; margin-top:6px;">💡 Klik batang bulan mana saja untuk melihat rincian pengeluarannya di bawah</div>';
+      '<div style="display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:8px 2px 10px 2px; border:1px solid #f5f5f4; border-radius:10px; background:#fafaf9;">' + barsHtml + '</div>' +
+      '<div style="text-align:center; font-size:11px; color:#78716c; margin-top:6px;">💡 Geser grafik ke samping & klik bulan mana saja untuk melihat rincian di bawah</div>';
   }
 
   // --- BAGIAN ADMIN BENDAHARA ---
