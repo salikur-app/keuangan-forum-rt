@@ -1010,9 +1010,12 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
 
     window.daftarCoaGlobal = dataCoa;
 
-       // Ambil khusus <select> di Tab 2 (bukan select.csv-select milik Tab 1)
+        // Ambil khusus <select> di Tab 2 (kecualikan dropdown pratinjau Excel & dropdown Bulan Rekening Koran)
     const tab2Selects = Array.from(document.querySelectorAll('#adminWorkspace select')).filter(function(s) {
-      return !s.classList.contains('csv-select') && !s.id.startsWith('coaSelect_');
+      if (s.classList.contains('csv-select') || s.id.startsWith('coaSelect_')) return false;
+      const teksOpsi = (s.innerText || '').toLowerCase();
+      if (s.id.toLowerCase().includes('bulan') || s.id.toLowerCase().includes('rek') || teksOpsi.includes('januari') || teksOpsi.includes('november')) return false;
+      return true;
     });
 
     if (tab2Selects.length >= 3) {
