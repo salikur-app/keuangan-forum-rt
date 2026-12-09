@@ -428,7 +428,69 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       tbl.innerHTML = '<tr><td style="color:#78716c;">Belum ada transaksi pengeluaran tercatat di bulan ' + blnNama + '.</td></tr>';
     }
   }
+  // === OTOMATISASI SALIN RINGKASAN DASHBOARD KE GRUP WA ===
+  window.salinLaporanWA = function() {
+    if (!dashboardCache) {
+      alert('Data laporan masih dimuat, silakan tunggu sebentar.');
+      return;
+    }
+    const selBln = document.getElementById('pilihBulanWarga');
+    const idx = selBln ? Number(selBln.value) : Number(dashboardCache.bulanAktifIdx || 0);
 
+    const blnNama = dashboardCache.labels[idx] || '-';
+    const masuk = Number(dashboardCache.pemasukanBulanan[idx]) || 0;
+    const keluar = Number(dashboardCache.pengeluaranBulanan[idx]) || 0;
+    const saldoAkhir = Number(dashboardCache.saldoAkhirArr[idx]) || 0;
+    const kasUtama = Number(dashboardCache.saldoKasUtamaArr[idx]) || 0;
+    const barrierGate = Number(dashboardCache.saldoBarrierArr[idx]) || 0;
+    const totalPiutang = Number(dashboardCache.totalPiutangArr[idx]) || 0;
+    const piutangPakAri = Number(dashboardCache.piutangPakAriArr[idx]) || 0;
+    const piutangPaguyuban = Number(dashboardCache.piutangPaguyubanArr[idx]) || 0;
+
+    const teksWA =
+`Assalamualaikum Wr. Wb.
+Berikut ringkasan *Laporan Keuangan Forum RT De Marrakesh* periode *${blnNama} 2026*:
+
+📥 *Pemasukan (${blnNama}):* ${formatRupiah(masuk)}
+📤 *Pengeluaran (${blnNama}):* ${formatRupiah(keluar)}
+💰 *Sisa Saldo (${blnNama}):* *${formatRupiah(saldoAkhir)}*
+   • Kas Utama: ${formatRupiah(kasUtama)}
+   • Barrier Gate: ${formatRupiah(barrierGate)}
+
+📋 *Total Piutang (${blnNama}):* ${formatRupiah(totalPiutang)}
+   • Pak Ari Blok A: ${formatRupiah(piutangPakAri)}
+   • Iuran Paguyuban: ${formatRupiah(piutangPaguyuban)}
+
+📊 *Detail rincian pos & bukti Rekening Koran dapat diakses di:*
+👉 https://github.io
+
+Terima kasih.
+*Pengurus & Bendahara Forum RT De Marrakesh*`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teksWA).then(function() {
+        alert('✅ Ringkasan Laporan ' + blnNama + ' 2026 berhasil disalin!\n\nSilakan buka Grup WA Warga dan tekan Paste / Tempel.');
+      }).catch(function() {
+        prompt('Salin teks laporan di bawah ini (Ctrl+C):', teksWA);
+      });
+    } else {
+      prompt('Salin teks laporan di bawah ini (Ctrl+C):', teksWA);
+    }
+  };
+
+  // Munculkan tombol "Salin Narasi WA" otomatis di samping pilihan bulan
+  setInterval(function() {
+    const selBln = document.getElementById('pilihBulanWarga');
+    if (selBln && !document.getElementById('btnSalinLaporanWA')) {
+      const btnWA = document.createElement('button');
+      btnWA.id = 'btnSalinLaporanWA';
+      btnWA.type = 'button';
+      btnWA.onclick = window.salinLaporanWA;
+      btnWA.innerHTML = '📋 Salin Laporan WA';
+      btnWA.style.cssText = 'margin-left:8px; padding:6px 12px; font-size:12px; font-weight:700; border-radius:8px; background:#059669; color:#ffffff; border:none; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.1);';
+      selBln.parentElement.appendChild(btnWA);
+    }
+  }, 500);
 
   function renderGrafikArusKas(labels, dataMasuk, dataKeluar) {
     const canvas = document.getElementById('chartArusKas');
