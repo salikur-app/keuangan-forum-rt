@@ -478,17 +478,18 @@ Terima kasih.
     }
   };
 
-  // Munculkan tombol "Salin Narasi WA" otomatis di samping pilihan bulan
+    // Munculkan tombol "Salin Laporan WA" HANYA di halaman Admin Bendahara (sebelah Ganti PIN)
   setInterval(function() {
-    const selBln = document.getElementById('pilihBulanWarga');
-    if (selBln && !document.getElementById('btnSalinLaporanWA')) {
-      const btnWA = document.createElement('button');
-      btnWA.id = 'btnSalinLaporanWA';
-      btnWA.type = 'button';
-      btnWA.onclick = window.salinLaporanWA;
-      btnWA.innerHTML = '📋 Salin Laporan WA';
-      btnWA.style.cssText = 'margin-left:8px; padding:6px 12px; font-size:12px; font-weight:700; border-radius:8px; background:#059669; color:#ffffff; border:none; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.1);';
-      selBln.parentElement.appendChild(btnWA);
+    const semuaBtn = Array.from(document.querySelectorAll('#adminWorkspace button'));
+    const btnPin = semuaBtn.find(function(b) { return (b.innerText || '').includes('Ganti PIN'); });
+    if (btnPin && !document.getElementById('btnSalinLaporanWAAdmin')) {
+      const btnAdmin = document.createElement('button');
+      btnAdmin.id = 'btnSalinLaporanWAAdmin';
+      btnAdmin.type = 'button';
+      btnAdmin.onclick = window.salinLaporanWA;
+      btnAdmin.innerHTML = '📋 Salin Laporan WA';
+      btnAdmin.style.cssText = 'margin-right:6px; padding:5px 10px; font-size:12px; font-weight:700; border-radius:8px; background:#059669; color:#ffffff; border:none; cursor:pointer;';
+      btnPin.parentElement.insertBefore(btnAdmin, btnPin);
     }
   }, 500);
 
