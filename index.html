@@ -526,47 +526,52 @@ function renderMenuKegiatan(listKeg) {
   tampilkanDetailKegiatan();
 }
 
-function tampilkanDetailKegiatan() {
-  if (!dashboardCache || !dashboardCache.laporanKegiatan) return;
-  const sel = document.getElementById('pilihKegiatanWarga');
-  const wadah = document.getElementById('wadahDetailKegiatan');
-  const idx = Number(sel.value) || 0;
-  const keg = dashboardCache.laporanKegiatan.at(idx);
-  if (!keg) return;
+    function tampilkanDetailKegiatan() {
+    if (!dashboardCache || !dashboardCache.laporanKegiatan) return;
+    const sel = document.getElementById('pilihKegiatanWarga');
+    const wadah = document.getElementById('wadahDetailKegiatan');
+    const idx = Number(sel.value) || 0;
+    const keg = dashboardCache.laporanKegiatan.at(idx);
+    if (!keg) return;
 
-  const warnaSisa = keg.sisaDana >= 0 ? '#065f46' : '#dc2626';
-  const bgSisa = keg.sisaDana >= 0 ? '#ecfdf5' : '#fef2f2';
+    const isSubsidi    = keg.sisaDana < 0;
+    const judulKotak3  = isSubsidi ? 'SUBSIDI KAS FORUM RT' : 'SISA DANA KEGIATAN';
+    const nilaiKotak3  = isSubsidi ? Math.abs(keg.sisaDana) : keg.sisaDana;
+    const warnaKotak3  = isSubsidi ? '#1d4ed8' : '#065f46';
+    const bgKotak3     = isSubsidi ? '#eff6ff' : '#ecfdf5';
+    const borderKotak3 = isSubsidi ? '#bfdbfe' : '#bbf7d0';
 
-  const rowsHtml = keg.transaksi.map(function(t) {
-    const isMasuk = t.masuk > 0;
-    const nominalStr = isMasuk
-      ? '<span style="color:#059669; font-weight:700;">+ ' + formatRupiah(t.masuk) + '</span>'
-      : '<span style="color:#c2410c; font-weight:700;">- ' + formatRupiah(t.keluar) + '</span>';
+    const rowsHtml = keg.transaksi.map(function(t) {
+      const isMasuk = t.masuk > 0;
+      const tglBersih = String(t.tanggal || '').replace(/(\d{4})\d{2}:\d{2}.*/, '$1').trim();
+      const nominalStr = isMasuk
+        ? '<span style="color:#059669; font-weight:700; white-space:nowrap;">+ ' + formatRupiah(t.masuk) + '</span>'
+        : '<span style="color:#c2410c; font-weight:700; white-space:nowrap;">- ' + formatRupiah(t.keluar) + '</span>';
 
-    return '<tr>' +
-             '<td style="width:95px; color:#78716c; font-size:12px;">' + t.tanggal + '</td>' +
-             '<td><div style="font-weight:600; color:#1c1917;">' + t.uraian + '</div><div style="font-size:11px; color:#78716c;">' + t.kodeCoa + ' - ' + t.namaCoa + '</div></td>' +
-             '<td class="text-right">' + nominalStr + '</td>' +
-           '</tr>';
-  }).join('');
+      return '<tr>' +
+               '<td style="width:92px; color:#78716c; font-size:12px; white-space:nowrap;">' + tglBersih + '</td>' +
+               '<td><div style="font-weight:600; color:#1c1917;">' + t.uraian + '</div><div style="font-size:11px; color:#78716c;">' + t.kodeCoa + ' - ' + t.namaCoa + '</div></td>' +
+               '<td class="text-right" style="white-space:nowrap;">' + nominalStr + '</td>' +
+             '</tr>';
+    }).join('');
 
-  wadah.innerHTML =
-    '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-bottom:14px;">' +
-      '<div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:10px 12px; border-radius:10px;">' +
-        '<div style="font-size:10px; font-weight:700; color:#166534;">TOTAL PENERIMAAN</div>' +
-        '<div style="font-size:15px; font-weight:800; color:#059669; margin-top:2px;">' + formatRupiah(keg.totalMasuk) + '</div>' +
+    wadah.innerHTML =
+      '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin-bottom:14px;">' +
+        '<div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:10px 12px; border-radius:10px;">' +
+          '<div style="font-size:10px; font-weight:700; color:#166534;">TOTAL PENERIMAAN</div>' +
+          '<div style="font-size:15px; font-weight:800; color:#059669; margin-top:2px;">' + formatRupiah(keg.totalMasuk) + '</div>' +
+        '</div>' +
+        '<div style="background:#fff7ed; border:1px solid #fed7aa; padding:10px 12px; border-radius:10px;">' +
+          '<div style="font-size:10px; font-weight:700; color:#9a3412;">TOTAL PENYALURAN</div>' +
+          '<div style="font-size:15px; font-weight:800; color:#c2410c; margin-top:2px;">' + formatRupiah(keg.totalKeluar) + '</div>' +
+        '</div>' +
+        '<div style="background:' + bgKotak3 + '; border:1px solid ' + borderKotak3 + '; padding:10px 12px; border-radius:10px;">' +
+          '<div style="font-size:10px; font-weight:700; color:' + warnaKotak3 + ';">' + judulKotak3 + '</div>' +
+          '<div style="font-size:15px; font-weight:800; color:' + warnaKotak3 + '; margin-top:2px;">' + formatRupiah(nilaiKotak3) + '</div>' +
+        '</div>' +
       '</div>' +
-      '<div style="background:#fff7ed; border:1px solid #fed7aa; padding:10px 12px; border-radius:10px;">' +
-        '<div style="font-size:10px; font-weight:700; color:#9a3412;">TOTAL PENYALURAN</div>' +
-        '<div style="font-size:15px; font-weight:800; color:#c2410c; margin-top:2px;">' + formatRupiah(keg.totalKeluar) + '</div>' +
-      '</div>' +
-      '<div style="background:' + bgSisa + '; border:1px solid #d6d3d1; padding:10px 12px; border-radius:10px;">' +
-        '<div style="font-size:10px; font-weight:700; color:#44403c;">SISA DANA KEGIATAN</div>' +
-        '<div style="font-size:15px; font-weight:800; color:' + warnaSisa + '; margin-top:2px;">' + formatRupiah(keg.sisaDana) + '</div>' +
-      '</div>' +
-    '</div>' +
-    '<table class="pos-table">' + rowsHtml + '</table>';
-}
+      '<table class="pos-table">' + rowsHtml + '</table>';
+  }
 
   // === OTOMATISASI SALIN RINGKASAN DASHBOARD KE GRUP WA ===
   window.salinLaporanWA = function() {
