@@ -147,11 +147,11 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <div class="kpi-sub" id="subRincianSaldo" style="color:#e7e5e4;">Kas Utama &amp; Barrier Gate</div>
         </div>
 
-        <!-- 4. TOTAL PIUTANG: Kuning Emas Hangat -->
-        <div class="kpi-card" style="background:linear-gradient(135deg,#b45309,#d97706); color:#fff; border-top:3px solid #fde68a;">
+                <!-- 4. TOTAL PIUTANG: Kuning Emas Hangat -->
+        <div class="kpi-card" onclick="document.getElementById('cardPiutangPaguyuban').scrollIntoView({behavior:'smooth'})" style="cursor:pointer; background:linear-gradient(135deg,#b45309,#d97706); color:#fff; border-top:3px solid #fde68a;" title="Klik untuk melihat rincian piutang per RT">
           <div class="kpi-label" id="lblPiutang" style="color:#fef3c7;">TOTAL PIUTANG (OKT)</div>
           <div class="kpi-val" style="color:#fff;" id="valPiutang">Memuat...</div>
-          <div class="kpi-sub" id="subRincianPiutang" style="color:#fef3c7;">Pak Ari Blok A &amp; Iuran Paguyuban</div>
+          <div class="kpi-sub" id="subRincianPiutang" style="color:#fef3c7;">Pak Ari Blok A &amp; Iuran Paguyuban (Klik rincian ↓)</div>
         </div>
       </div>
 
@@ -168,7 +168,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         </div>
       </div>
 
-      <div class="card">
+            <div class="card">
         <div class="card-header">
           <h2 class="card-title" id="judulRincianPos">Rincian Pengeluaran Bulan Berjalan</h2>
         </div>
@@ -176,8 +176,20 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <tr><td style="color:#78716c;">Memuat rincian akun dari Resume1...</td></tr>
         </table>
       </div>
-    </div>
 
+      <div class="card" id="cardPiutangPaguyuban">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Status &amp; Piutang Iuran Paguyuban per RT</h2>
+            <span style="font-size:12px; color:#78716c;">Rekapitulasi setoran &amp; tunggakan iuran bulanan tiap RT</span>
+          </div>
+          <span id="badgeTotalPiutangRT" style="background:#fef3c7; color:#b45309; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; border:1px solid #fde68a;">Memuat...</span>
+        </div>
+        <div id="listPiutangPaguyuban" style="display:grid; gap:10px;">
+          <div style="color:#78716c; font-size:13px;">Memuat rincian iuran paguyuban...</div>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== MODE 2: ADMIN BENDAHARA ==================== -->
     <div id="viewAdmin" class="hidden">
@@ -205,8 +217,6 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           </button>
         </div>
       </div>
-
-
       <!-- Workspace Input Bendahara -->
       <div id="adminWorkspace" class="hidden">
    <div id="boxGantiPin" class="card hidden" style="border:1px solid #f59e0b; background:#fffbeb;">
