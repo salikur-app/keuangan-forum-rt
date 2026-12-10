@@ -182,13 +182,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         </div>
       </div>
 
-      <div class="card" id="cardLaporanKegiatan">
+           <div class="card" id="cardLaporanKegiatan">
         <div class="card-header">
           <div>
             <h2 class="card-title">Laporan Kegiatan &amp; Program Khusus</h2>
             <span style="font-size:12px; color:#78716c;">Penerimaan swadaya/donasi &amp; rincian penyaluran per kegiatan</span>
           </div>
-                             <div id="customDropdownKegiatan" style="position:relative; width:100%; margin-top:6px;">
+          <div id="customDropdownKegiatan" style="position:relative; width:100%; margin-top:6px;">
             <input type="hidden" id="pilihKegiatanWarga" value="0">
             <button type="button" id="btnTriggerKegiatan" onclick="toggleDropdownKegiatan()"
                     style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:10px; background:#fff; border:1px solid #d6d3d1; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:700; color:#1c1917; text-align:left; line-height:1.35; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.04);">
@@ -199,6 +199,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
                  style="position:absolute; top:calc(100% + 4px); left:0; right:0; background:#fff; border:1px solid #d6d3d1; border-radius:10px; box-shadow:0 8px 20px rgba(0,0,0,0.12); z-index:50; max-height:260px; overflow-y:auto;">
             </div>
           </div>
+        </div>
+
+        <div id="wadahDetailKegiatan" style="margin-top:12px;">
+          <div style="color:#78716c; font-size:13px;">Memuat rincian kegiatan...</div>
+        </div>
+      </div>
+    </div>
 
     <!-- ==================== MODE 2: ADMIN BENDAHARA ==================== -->
     <div id="viewAdmin" class="hidden">
