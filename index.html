@@ -533,6 +533,30 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     }
   });
 
+    window.toggleDropdownKegiatan = function() {
+    const menu = document.getElementById('menuListKegiatan');
+    if (menu) menu.classList.toggle('hidden');
+  };
+
+  window.pilihItemKegiatan = function(idx) {
+    if (!dashboardCache || !dashboardCache.laporanKegiatan) return;
+    const keg = dashboardCache.laporanKegiatan[idx];
+    if (!keg) return;
+
+    document.getElementById('pilihKegiatanWarga').value = idx;
+    document.getElementById('lblKegiatanTerpilih').innerText = keg.nama;
+    document.getElementById('menuListKegiatan').classList.add('hidden');
+    tampilkanDetailKegiatan();
+  };
+
+  document.addEventListener('click', function(e) {
+    const box = document.getElementById('customDropdownKegiatan');
+    const menu = document.getElementById('menuListKegiatan');
+    if (box && menu && !box.contains(e.target)) {
+      menu.classList.add('hidden');
+    }
+  });
+
   function renderMenuKegiatan(listKeg) {
     const lbl = document.getElementById('lblKegiatanTerpilih');
     const menu = document.getElementById('menuListKegiatan');
@@ -546,7 +570,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       return;
     }
 
-    lbl.innerText = listKeg.at(0).nama;
+    lbl.innerText = listKeg[0].nama;
     document.getElementById('pilihKegiatanWarga').value = 0;
 
     menu.innerHTML = listKeg.map(function(k, idx) {
