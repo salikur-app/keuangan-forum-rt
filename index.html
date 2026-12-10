@@ -609,6 +609,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       '</div>' +
       '<div>' + rowsHtml + '</div>';
   }
+  // Otomatis muat menu kegiatan begitu dashboardCache terisi dari server
+  const cekDataKegiatanTimer = setInterval(function() {
+    if (dashboardCache && Array.isArray(dashboardCache.laporanKegiatan) && dashboardCache.laporanKegiatan.length > 0) {
+      clearInterval(cekDataKegiatanTimer);
+      renderMenuKegiatanV2(dashboardCache.laporanKegiatan);
+    }
+  }, 300);
 
   // === OTOMATISASI SALIN RINGKASAN DASHBOARD KE GRUP WA ===
   window.salinLaporanWA = function() {
