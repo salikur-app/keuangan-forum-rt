@@ -397,9 +397,10 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         headerRincian.appendChild(sel);
       }
 
-      document.getElementById('pilihBulanWarga').value = res.bulanAktifIdx;
+           document.getElementById('pilihBulanWarga').value = res.bulanAktifIdx;
       tampilkanDetailBulan(res.bulanAktifIdx);
       renderGrafikArusKas(res.labels, res.pemasukanBulanan, res.pengeluaranBulanan);
+      renderPiutangPaguyuban(res.rekapPaguyuban || []);
     }).getPublicDashboardData();
   }
 
@@ -438,6 +439,64 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       tbl.innerHTML = '<tr><td style="color:#78716c;">Belum ada transaksi pengeluaran tercatat di bulan ' + blnNama + '.</td></tr>';
     }
   }
+    function renderPiutangPaguyuban(listRT) {
+    const wadah = document.getElementById('listPiutangPaguyuban');
+    const badge = document.getElementById('badgeTotalPiutangRT');
+    if (!wadah) return;
+
+    if (!listRT || listRT.length === 0) {
+      wadah.innerHTML = '<div style="color:#78716c; font-size:13px;">Data rekap iuran paguyuban belum tersedia.</div>';
+      if (badge) badge.innerText = 'Data Kosong';
+      return;
+    }
+
+    let grandTotal = 0;
+    listRT.forEach(function(item) { grandTotal += (Number(item.totalPiutang) || 0); });
+
+    if (badge) {
+      if (grandTotal > 0) {
+        badge.style.background = '#fef2f2';
+        badge.style.color = '#b91c1c';
+        badge.style.borderColor = '#fecaca';
+        badge.innerText = 'Total Piutang: ' + formatRupiah(grandTotal);
+      } else {
+        badge.style.background = '#ecfdf5';
+        badge.style.color = '#065f46';
+        badge.style.borderColor = '#a7f3d0';
+        badge.innerText = '✓ Semua RT Lunas';
+      }
+    }
+
+    wadah.innerHTML = listRT.map(function(rt) {
+      const piutang = Number(rt.totalPiutang) || 0;
+      const adaPiutang = piutang > 0;
+      const borderCol = adaPiutang ? '#fca5a5' : '#a7f3d0';
+      const bgCol = adaPiutang ? '#fffafa' : '#f0fdf4';
+
+      let detailHtml = '';
+      if (adaPiutang && Array.isArray(rt.rincianTunggakan) && rt.rincianTunggakan.length > 0) {
+        const items = rt.rincianTunggakan.map(function(t) {
+          const infoBayar = t.realisasi > 0 ? ' (baru bayar ' + formatRupiah(t.realisasi) + ')' : ' (belum bayar)';
+          return '<div style="font-size:12px; color:#7f1d1d; padding:4px 0; border-top:1px dashed #fecaca;">' +
+                   '• <b>' + t.bulan + '</b>: kurang <b>' + formatRupiah(t.piutang) + '</b>' + infoBayar +
+                 '</div>';
+        }).join('');
+        detailHtml = '<div style="margin-top:8px; padding-top:4px;">' + items + '</div>';
+      }
+
+      return '<div style="border:1px solid ' + borderCol + '; background:' + bgCol + '; border-radius:12px; padding:12px 14px;">' +
+               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                 '<strong style="font-size:14px; color:#1c1917;">' + rt.namaRT + '</strong>' +
+                 (adaPiutang
+                   ? '<span style="background:#fee2e2; color:#b91c1c; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:800;">Piutang: ' + formatRupiah(piutang) + '</span>'
+                   : '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:700;">✓ Lunas</span>'
+                 ) +
+               '</div>' +
+               detailHtml +
+             '</div>';
+    }).join('');
+  }
+
   // === OTOMATISASI SALIN RINGKASAN DASHBOARD KE GRUP WA ===
   window.salinLaporanWA = function() {
     if (!dashboardCache) {
@@ -456,6 +515,16 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     const totalPiutang = Number(dashboardCache.totalPiutangArr[idx]) || 0;
     const piutangPakAri = Number(dashboardCache.piutangPakAriArr[idx]) || 0;
     const piutangPaguyuban = Number(dashboardCache.piutangPaguyubanArr[idx]) || 0;
+ let rincianPiutangRTText = '';
+ const listRT = dashboardCache.rekapPaguyuban || [];
+ const rtMenunggak = listRT.filter(function(r) { return Number(r.totalPiutang) > 0; });
+ if (rtMenunggak.length > 0) {
+   rincianPiutangRTText = '\n📌 *Rincian Piutang Iuran Paguyuban:*\n' +
+     rtMenunggak.map(function(r) {
+       const blnList = (r.rincianTunggakan || []).map(function(t) { return t.bulan; }).join(', ');
+       return `   • ${r.namaRT}: ${formatRupiah(r.totalPiutang)} (${blnList})`;
+     }).join('\n') + '\n';
+ }
 
     const teksWA =
 `Assalamualaikum Wr. Wb.
@@ -470,6 +539,7 @@ Berikut ringkasan *Laporan Keuangan Forum RT De Marrakesh* periode *${blnNama} 2
 📋 *Total Piutang (${blnNama}):* ${formatRupiah(totalPiutang)}
    • Pak Ari Blok A: ${formatRupiah(piutangPakAri)}
    • Iuran Paguyuban: ${formatRupiah(piutangPaguyuban)}
+${rincianPiutangRTText}
 
 📊 *Detail rincian pos & bukti Rekening Koran dapat diakses di:*
 👉 https://salikur27.github.io/keuangan-forum-rt/
