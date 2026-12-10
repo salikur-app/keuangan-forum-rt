@@ -609,11 +609,28 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       '</div>' +
       '<div>' + rowsHtml + '</div>';
   }
-  // Otomatis muat menu kegiatan begitu dashboardCache terisi dari server
+   // Otomatis muat & isi menu kegiatan langsung begitu data dari server masuk
   const cekDataKegiatanTimer = setInterval(function() {
     if (dashboardCache && Array.isArray(dashboardCache.laporanKegiatan) && dashboardCache.laporanKegiatan.length > 0) {
       clearInterval(cekDataKegiatanTimer);
-      renderMenuKegiatanV2(dashboardCache.laporanKegiatan);
+      const listKeg = dashboardCache.laporanKegiatan;
+      const lbl = document.getElementById('lblKegiatanTerpilih');
+      const menu = document.getElementById('menuListKegiatan');
+      const inp = document.getElementById('pilihKegiatanWarga');
+
+      if (lbl) lbl.innerText = listKeg[0].nama;
+      if (inp) inp.value = 0;
+      if (menu) {
+        menu.innerHTML = listKeg.map(function(k, idx) {
+          return '<div onclick="pilihItemKegiatan(' + idx + ')" ' +
+                 'style="padding:11px 12px; font-size:13px; font-weight:600; color:#1c1917; border-bottom:1px solid #f5f5f4; cursor:pointer; line-height:1.35; white-space:normal; word-break:break-word;">' +
+                 k.nama +
+                 '</div>';
+        }).join('');
+      }
+      if (typeof tampilkanDetailKegiatan === 'function') {
+        tampilkanDetailKegiatan();
+      }
     }
   }, 300);
 
