@@ -413,7 +413,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       tampilkanDetailBulan(res.bulanAktifIdx);
             renderGrafikArusKas(res.labels, res.pemasukanBulanan, res.pengeluaranBulanan);
       renderPiutangPaguyuban(res.rekapPaguyuban || []);
-      renderMenuKegiatan(res.laporanKegiatan || []);
+      renderMenuKegiatanV2(res.laporanKegiatan || []);
     }).getPublicDashboardData();
   }
 
@@ -534,7 +534,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     }
   });
 
-    function renderMenuKegiatan(listKeg) {
+    function renderMenuKegiatanV2(listKeg) {
     const lbl = document.getElementById('lblKegiatanTerpilih');
     const menu = document.getElementById('menuListKegiatan');
     const wadah = document.getElementById('wadahDetailKegiatan');
