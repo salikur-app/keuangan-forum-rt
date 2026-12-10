@@ -509,23 +509,55 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
              '</div>';
     }).join('');
   }
-function renderMenuKegiatan(listKeg) {
-  const sel = document.getElementById('pilihKegiatanWarga');
-  const wadah = document.getElementById('wadahDetailKegiatan');
-  if (!sel || !wadah) return;
+  window.toggleDropdownKegiatan = function() {
+    const menu = document.getElementById('menuListKegiatan');
+    if (menu) menu.classList.toggle('hidden');
+  };
 
-  if (!listKeg || listKeg.length === 0) {
-    sel.innerHTML = '<option value="">Belum ada kegiatan</option>';
-    wadah.innerHTML = '<div style="color:#78716c; font-size:13px;">Belum ada transaksi kegiatan (Tali Asih, THR, 17an, atau tag [Nama Kegiatan]) yang tercatat di Buku Bank.</div>';
-    return;
+  window.pilihItemKegiatan = function(idx) {
+    if (!dashboardCache || !dashboardCache.laporanKegiatan) return;
+    const keg = dashboardCache.laporanKegiatan.at(idx);
+    if (!keg) return;
+
+    document.getElementById('pilihKegiatanWarga').value = idx;
+    document.getElementById('lblKegiatanTerpilih').innerText = keg.nama;
+    document.getElementById('menuListKegiatan').classList.add('hidden');
+    tampilkanDetailKegiatan();
+  };
+
+  document.addEventListener('click', function(e) {
+    const box = document.getElementById('customDropdownKegiatan');
+    const menu = document.getElementById('menuListKegiatan');
+    if (box && menu && !box.contains(e.target)) {
+      menu.classList.add('hidden');
+    }
+  });
+
+  function renderMenuKegiatan(listKeg) {
+    const lbl = document.getElementById('lblKegiatanTerpilih');
+    const menu = document.getElementById('menuListKegiatan');
+    const wadah = document.getElementById('wadahDetailKegiatan');
+    if (!lbl || !menu || !wadah) return;
+
+    if (!listKeg || listKeg.length === 0) {
+      lbl.innerText = 'Belum ada kegiatan';
+      menu.innerHTML = '';
+      wadah.innerHTML = '<div style="color:#78716c; font-size:13px;">Belum ada transaksi kegiatan yang tercatat di Buku Bank.</div>';
+      return;
+    }
+
+    lbl.innerText = listKeg.at(0).nama;
+    document.getElementById('pilihKegiatanWarga').value = 0;
+
+    menu.innerHTML = listKeg.map(function(k, idx) {
+      return '<div onclick="pilihItemKegiatan(' + idx + ')" ' +
+             'style="padding:10px 12px; font-size:13px; font-weight:600; color:#1c1917; border-bottom:1px solid #f5f5f4; cursor:pointer; line-height:1.35; white-space:normal; word-break:break-word;">' +
+             k.nama +
+             '</div>';
+    }).join('');
+
+    tampilkanDetailKegiatan();
   }
-
-  sel.innerHTML = listKeg.map(function(k, idx) {
-    return '<option value="' + idx + '">' + k.nama + '</option>';
-  }).join('');
-
-  tampilkanDetailKegiatan();
-}
 
      function tampilkanDetailKegiatan() {
     if (!dashboardCache || !dashboardCache.laporanKegiatan) return;
