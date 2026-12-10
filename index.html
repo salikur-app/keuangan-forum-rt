@@ -105,7 +105,13 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         <div class="logo-badge">FRT</div>
         <div>
           <h1 class="brand-title">FORUM RT DE MARRAKESH</h1>
-          <p class="brand-sub">Portal Transparansi Kas &amp; Bendahara • 2026</p>
+                    <p class="brand-sub" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span>Portal Transparansi Kas &amp; Bendahara</span>
+            <select id="pilihTahunGlobal" onchange="gantiTahunLaporan(this.value)"
+                    style="width:auto; margin:0; padding:2px 8px; font-size:12px; font-weight:800; border-radius:6px; background:rgba(255,255,255,0.2); color:#fcd34d; border:1px solid rgba(252,211,77,0.5); cursor:pointer;">
+              <option value="2026" style="color:#1c1917;">2026</option>
+            </select>
+          </p>
         </div>
       </div>
       <div class="mode-switch">
@@ -394,36 +400,62 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
   }
 
   // Muat data publik dari sheet Resume1 untuk Portal Warga
-  let dashboardCache = null;
+    let dashboardCache = null;
+  let tahunTerpilih = '';
 
-    function muatDashboardWarga() {
+  function gantiTahunLaporan(thn) {
+    tahunTerpilih = String(thn);
+    document.getElementById('valTotalMasuk').innerText = 'Memuat...';
+    document.getElementById('valTotalKeluar').innerText = 'Memuat...';
+    document.getElementById('valSaldoAkhir').innerText = 'Memuat...';
+    document.getElementById('valPiutang').innerText = 'Memuat...';
+    document.getElementById('lblKegiatanTerpilih').innerText = 'Memuat kegiatan...';
+    document.getElementById('wadahDetailKegiatan').innerHTML = '<div style="color:#78716c; font-size:13px;">Memuat rincian kegiatan...</div>';
+    muatDashboardWarga();
+  }
+
+  function muatDashboardWarga() {
     google.script.run.withSuccessHandler(function(res) {
       if (!res || res.status !== 'success') {
         document.getElementById('valSaldoAkhir').innerText = 'Gagal memuat data';
         return;
       }
       dashboardCache = res;
+      tahunTerpilih = res.tahunAktif || '2026';
 
-      const headerRincian = document.getElementById('judulRincianPos').parentElement;
-      if (!document.getElementById('pilihBulanWarga')) {
-        const sel = document.createElement('select');
-        sel.id = 'pilihBulanWarga';
-        sel.style.cssText = 'width:auto; margin:0; padding:6px 12px; font-size:13px; font-weight:700; border-radius:8px;';
-        sel.innerHTML = res.labels.map(function(bln, idx) {
-          return '<option value="' + idx + '">' + bln + ' 2026</option>';
+      // Isi dropdown tahun di header (2027, 2026, dst.)
+      const selTahun = document.getElementById('pilihTahunGlobal');
+      if (selTahun && Array.isArray(res.tahunTersedia)) {
+        selTahun.innerHTML = res.tahunTersedia.map(function(t) {
+          return '<option value="' + t + '" style="color:#1c1917;" ' + (t === tahunTerpilih ? 'selected' : '') + '>' + t + '</option>';
         }).join('');
-        sel.onchange = function() { tampilkanDetailBulan(Number(this.value)); };
-        headerRincian.appendChild(sel);
       }
 
-           document.getElementById('pilihBulanWarga').value = res.bulanAktifIdx;
+      // Update label tahun pada judul Grafik Arus Kas
+      const judulGrafik = document.querySelector('#viewWarga .card-title');
+      if (judulGrafik) judulGrafik.innerText = 'Grafik Arus Kas Forum RT (' + tahunTerpilih + ')';
+
+      const headerRincian = document.getElementById('judulRincianPos').parentElement;
+      let selBln = document.getElementById('pilihBulanWarga');
+      if (!selBln) {
+        selBln = document.createElement('select');
+        selBln.id = 'pilihBulanWarga';
+        selBln.style.cssText = 'width:auto; margin:0; padding:6px 12px; font-size:13px; font-weight:700; border-radius:8px;';
+        selBln.onchange = function() { tampilkanDetailBulan(Number(this.value)); };
+        headerRincian.appendChild(selBln);
+      }
+
+      selBln.innerHTML = res.labels.map(function(bln, idx) {
+        return '<option value="' + idx + '">' + bln + ' ' + tahunTerpilih + '</option>';
+      }).join('');
+
+      selBln.value = res.bulanAktifIdx;
       tampilkanDetailBulan(res.bulanAktifIdx);
-            renderGrafikArusKas(res.labels, res.pemasukanBulanan, res.pengeluaranBulanan);
+      renderGrafikArusKas(res.labels, res.pemasukanBulanan, res.pengeluaranBulanan);
       renderPiutangPaguyuban(res.rekapPaguyuban || []);
       renderMenuKegiatanV2(res.laporanKegiatan || []);
-    }).getPublicDashboardData();
+    }).getPublicDashboardData(tahunTerpilih);
   }
-
   function tampilkanDetailBulan(idx) {
     if (!dashboardCache) return;
     const blnNama = dashboardCache.labels.at(idx);
@@ -447,7 +479,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       'Pak Ari Blok A: <b>' + formatRupiah(dashboardCache.piutangPakAriArr.at(idx)) + '</b><br>' +
       'Iuran Paguyuban: <b>' + formatRupiah(dashboardCache.piutangPaguyubanArr.at(idx)) + '</b>';
 
-    document.getElementById('judulRincianPos').innerText = 'Rincian Pengeluaran Bulan ' + blnNama + ' 2026';
+        document.getElementById('judulRincianPos').innerText = 'Rincian Pengeluaran Bulan ' + blnNama + ' ' + tahunTerpilih;
     const tbl = document.getElementById('tabelRincianPos');
     const listPos = dashboardCache.rincianPerBulan.at(idx) || [];
 
@@ -672,7 +704,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
 
     const teksWA =
 `Assalamualaikum Wr. Wb.
-Berikut ringkasan *Laporan Keuangan Forum RT De Marrakesh* periode *${blnNama} 2026*:
+Berikut ringkasan *Laporan Keuangan Forum RT De Marrakesh* periode *${blnNama} ${tahunTerpilih}*:
 
 📥 *Pemasukan (${blnNama}):* ${formatRupiah(masuk)}
 📤 *Pengeluaran (${blnNama}):* ${formatRupiah(keluar)}
@@ -1117,7 +1149,7 @@ Terima kasih.
         status.style.color = '#dc2626';
         status.innerText = 'Gagal: ' + (result ? result.message : 'Error tidak diketahui');
       }
-    }).simpanTransaksiBukuBank({ data: terpilih });
+        }).simpanTransaksiBukuBank({ data: terpilih }, tahunTerpilih);
   }
 
   function kirimSatuan() {
@@ -1164,7 +1196,7 @@ Terima kasih.
         status.style.color = '#dc2626';
         status.innerText = 'Gagal: ' + (result ? result.message : 'Error tidak diketahui');
       }
-    }).simpanTransaksiBukuBank(payload);
+        }).simpanTransaksiBukuBank(payload, tahunTerpilih);
   }
 </script>
 <script>
@@ -1494,7 +1526,7 @@ Terima kasih.
         msg.style.color = '#dc2626';
         msg.innerText = res ? res.message : 'PIN salah atau gagal terhubung.';
       }
-    }).getAdminInitData(pin);
+        }).getAdminInitData(pin, tahunTerpilih);
   };
       window.mapLinkRekKoran = {};
 
