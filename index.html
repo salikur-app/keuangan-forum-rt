@@ -170,6 +170,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <span class="badge-live">● Update Otomatis</span>
         </div>
         <div style="height:290px; position:relative;">
+                  <div id="wadahGrafikArusKas" style="height:290px; position:relative;">
           <canvas id="chartArusKas"></canvas>
         </div>
       </div>
@@ -772,10 +773,9 @@ Terima kasih.
     }
   }, 500);
 
-  function renderGrafikArusKas(labels, dataMasuk, dataKeluar) {
-    const canvas = document.getElementById('chartArusKas');
-    if (!canvas) return;
-    const wadah = canvas.parentElement;
+    function renderGrafikArusKas(labels, dataMasuk, dataKeluar) {
+    const wadah = document.getElementById('wadahGrafikArusKas') || (document.getElementById('chartArusKas') && document.getElementById('chartArusKas').parentElement);
+    if (!wadah) return;
 
     const semuaAngka = dataMasuk.concat(dataKeluar);
     const maxVal = Math.max.apply(null, semuaAngka.concat([1000000]));
