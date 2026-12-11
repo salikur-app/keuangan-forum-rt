@@ -414,6 +414,19 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     document.getElementById('wadahDetailKegiatan').innerHTML = '<div style="color:#78716c; font-size:13px;">Memuat rincian kegiatan...</div>';
     muatDashboardWarga();
   }
+  function perbaruiOpsiBulanDrive(thn) {
+    const selDrive = document.getElementById('selBulanLinkDrive');
+    if (!selDrive) return;
+    const daftarBln = [
+      { k: 'JAN', n: 'Januari' }, { k: 'FEB', n: 'Februari' }, { k: 'MAR', n: 'Maret' },
+      { k: 'APR', n: 'April' },   { k: 'MAY', n: 'Mei' },      { k: 'JUN', n: 'Juni' },
+      { k: 'JUL', n: 'Juli' },    { k: 'AUG', n: 'Agustus' },  { k: 'SEP', n: 'September' },
+      { k: 'OCT', n: 'Oktober' }, { k: 'NOV', n: 'November' }, { k: 'DEC', n: 'Desember' }
+    ];
+    selDrive.innerHTML = daftarBln.map(function(b) {
+      return '<option value="' + b.k + ' ' + thn + '">' + b.n + ' ' + thn + '</option>';
+    }).join('');
+  }
 
   function muatDashboardWarga() {
     google.script.run.withSuccessHandler(function(res) {
@@ -423,6 +436,8 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       }
       dashboardCache = res;
       tahunTerpilih = res.tahunAktif || '2026';
+      perbaruiOpsiBulanDrive(tahunTerpilih);
+
 
       // Isi dropdown tahun di header (2027, 2026, dst.)
       const selTahun = document.getElementById('pilihTahunGlobal');
