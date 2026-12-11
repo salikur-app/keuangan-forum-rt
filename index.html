@@ -453,7 +453,30 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
       tampilkanDetailBulan(res.bulanAktifIdx);
       renderGrafikArusKas(res.labels, res.pemasukanBulanan, res.pengeluaranBulanan);
       renderPiutangPaguyuban(res.rekapPaguyuban || []);
-      renderMenuKegiatanV2(res.laporanKegiatan || []);
+            // Render langsung Laporan Kegiatan setiap kali data tahun dimuat
+      const listKeg = res.laporanKegiatan || [];
+      const lblKeg = document.getElementById('lblKegiatanTerpilih');
+      const menuKeg = document.getElementById('menuListKegiatan');
+      const wadahKeg = document.getElementById('wadahDetailKegiatan');
+      const inpKeg = document.getElementById('pilihKegiatanWarga');
+
+      if (lblKeg && menuKeg && wadahKeg) {
+        if (listKeg.length === 0) {
+          lblKeg.innerText = 'Belum ada kegiatan';
+          menuKeg.innerHTML = '';
+          wadahKeg.innerHTML = '<div style="color:#78716c; font-size:13px;">Belum ada transaksi kegiatan yang tercatat di Buku Bank.</div>';
+        } else {
+          lblKeg.innerText = listKeg[0].nama;
+          if (inpKeg) inpKeg.value = 0;
+          menuKeg.innerHTML = listKeg.map(function(k, idx) {
+            return '<div onclick="pilihItemKegiatan(' + idx + ')" ' +
+                   'style="padding:11px 12px; font-size:13px; font-weight:600; color:#1c1917; border-bottom:1px solid #f5f5f4; cursor:pointer; line-height:1.35; white-space:normal; word-break:break-word;">' +
+                   k.nama +
+                   '</div>';
+          }).join('');
+          tampilkanDetailKegiatan();
+        }
+      }
     }).getPublicDashboardData(tahunTerpilih);
   }
   function tampilkanDetailBulan(idx) {
