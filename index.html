@@ -273,6 +273,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         <div class="tabs">
           <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Import e-Statement Livin'</button>
           <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. Input Manual / Koreksi</button>
+          <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. Input Iuran Paguyuban</button>
         </div>
       <div class="card" style="border:1px solid #fed7aa; background:#fff7ed; margin-bottom:14px;">
         <div style="font-size:13px; font-weight:700; color:#9a3412; margin-bottom:6px;">
@@ -357,6 +358,67 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           </small>
           <button class="btn-submit" id="btnSimpanSatuan" onclick="kirimSatuan()">SIMPAN KE BUKU BANK</button>
           <div class="status-msg" id="statusSatuan"></div>
+          </div>
+
+        <!-- TAB 3: INPUT IURAN PAGUYUBAN & KONTROL STATUS RT -->
+        <div id="tab3" class="card hidden">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Input Setoran Iuran Paguyuban RT</h3>
+              <span style="font-size:12px; color:#78716c;">Otomatis memperbarui baris Realisasi &amp; tanggal bayar di Rekap_Iuran_Paguyuban</span>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label>Pilih RT</label>
+              <select id="selRTPaguyuban" onchange="updateInfoTagihanRT()">
+                <option value="">Memuat daftar RT...</option>
+              </select>
+            </div>
+            <div>
+              <label>Bulan Iuran</label>
+              <select id="selBulanPaguyuban" onchange="updateInfoTagihanRT()">
+                <option value="">Memuat bulan...</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:#f5f5f4; border:1px solid #e7e5e4; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>Tagihan Bulan Ini: <strong id="lblTagihanRT">Rp 0</strong></span>
+            <span>Sudah Terbayar: <strong id="lblTerbayarRT" style="color:#059669;">Rp 0</strong></span>
+            <span>Sisa Kurang: <strong id="lblSisaRT" style="color:#dc2626;">Rp 0</strong></span>
+          </div>
+
+          <div class="row-2">
+            <div>
+              <label>Tanggal Bayar</label>
+              <input type="date" id="tglBayarIuran">
+            </div>
+            <div>
+              <label>Nominal Setoran (Rp)</label>
+              <input type="number" id="nomBayarIuran" placeholder="Contoh: 600000">
+            </div>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:#44403c; margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="chkTimpaIuran" style="width:auto; margin:0;">
+            <span>Timpa angka realisasi &amp; tanggal lama (centang hanya jika mengoreksi total bayar bulan ini)</span>
+          </label>
+
+          <button class="btn-submit" id="btnSimpanIuran" onclick="kirimIuranPaguyuban()">SIMPAN SETORAN IURAN RT</button>
+          <div class="status-msg" id="statusIuranBox"></div>
+
+          <hr style="border:0; border-top:1px solid #e7e5e4; margin:22px 0 16px;">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <div>
+              <h4 style="margin:0; font-size:15px; color:#1c1917;">Kontrol Status Lunas &amp; Tunggakan per RT</h4>
+              <span style="font-size:12px; color:#78716c;">Rekap langsung dari sheet Rekap_Iuran_Paguyuban</span>
+            </div>
+            <span id="badgeKontrolAdminRT" style="background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700;">Memuat...</span>
+          </div>
+          <div id="listKontrolAdminRT" style="display:grid; gap:10px;"></div>
         </div>
       </div>
     </div>
@@ -396,13 +458,168 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
     }
   }
 
-  function switchTab(num) {
-    document.getElementById('tab1').classList.toggle('hidden', num !== 1);
-    document.getElementById('tab2').classList.toggle('hidden', num !== 2);
-    document.getElementById('tabBtn1').classList.toggle('active', num === 1);
-    document.getElementById('tabBtn2').classList.toggle('active', num === 2);
+    function switchTab(no) {
+    document.getElementById('tabBtn1').classList.toggle('active', no === 1);
+    document.getElementById('tabBtn2').classList.toggle('active', no === 2);
+    document.getElementById('tabBtn3').classList.toggle('active', no === 3);
+
+    document.getElementById('tab1').classList.toggle('hidden', no !== 1);
+    document.getElementById('tab2').classList.toggle('hidden', no !== 2);
+    document.getElementById('tab3').classList.toggle('hidden', no !== 3);
+
+    if (no === 3) {
+      muatDataIuranAdmin();
+    }
+  }
+function muatDataIuranAdmin() {
+    const tglInput = document.getElementById('tglBayarIuran');
+    if (tglInput && !tglInput.value) {
+      tglInput.value = new Date().toISOString().split('T')[0];
+    }
+
+    if (dashboardCache && dashboardCache.rekapPaguyuban) {
+      renderKontrolAdminRT(dashboardCache.rekapPaguyuban);
+    }
+
+    google.script.run.withSuccessHandler(function(res) {
+      if (!res || res.status !== 'success') return;
+      cacheRTPaguyuban = res.daftarRT || [];
+
+      const selRT = document.getElementById('selRTPaguyuban');
+      const selBln = document.getElementById('selBulanPaguyuban');
+
+      selRT.innerHTML = cacheRTPaguyuban.map(function(r, idx) {
+        return '<option value="' + idx + '">' + r.namaRT + '</option>';
+      }).join('');
+
+      selBln.innerHTML = (res.daftarBulan || []).map(function(b) {
+        return '<option value="' + b.colIndex + '">' + b.label + '</option>';
+      }).join('');
+
+      updateInfoTagihanRT();
+    }).getDaftarRTPaguyuban(tahunTerpilih);
   }
 
+  window.updateInfoTagihanRT = function() {
+    const idx = Number(document.getElementById('selRTPaguyuban').value) || 0;
+    const colIdx = Number(document.getElementById('selBulanPaguyuban').value) || 0;
+    const rt = cacheRTPaguyuban[idx];
+    if (!rt || !rt.detailBulan || !rt.detailBulan[colIdx]) return;
+
+    const info = rt.detailBulan[colIdx];
+    const sisa = Math.max(0, info.nominal - info.realisasi);
+
+    document.getElementById('lblTagihanRT').innerText = formatRupiah(info.nominal);
+    document.getElementById('lblTerbayarRT').innerText = formatRupiah(info.realisasi);
+    document.getElementById('lblSisaRT').innerText = formatRupiah(sisa);
+
+    const inpNom = document.getElementById('nomBayarIuran');
+    if (inpNom) inpNom.value = sisa > 0 ? sisa : '';
+  };
+
+  window.kirimIuranPaguyuban = function() {
+    const idx = Number(document.getElementById('selRTPaguyuban').value) || 0;
+    const colIdx = Number(document.getElementById('selBulanPaguyuban').value) || 0;
+    const rt = cacheRTPaguyuban[idx];
+    const nom = Number(document.getElementById('nomBayarIuran').value) || 0;
+    const tglRaw = document.getElementById('tglBayarIuran').value;
+    const modeTimpa = document.getElementById('chkTimpaIuran').checked;
+    const statusBox = document.getElementById('statusIuranBox');
+    const btn = document.getElementById('btnSimpanIuran');
+
+    if (!rt || !colIdx || nom <= 0) {
+      statusBox.style.color = '#dc2626';
+      statusBox.innerText = '⚠️ Pilih RT, bulan, dan masukkan nominal setoran yang valid.';
+      return;
+    }
+
+    let tglFormatted = tglRaw;
+    if (tglRaw && tglRaw.includes('-')) {
+      const p = tglRaw.split('-');
+      tglFormatted = p[2] + '/' + p[1] + '/' + p[0]; // Format dd/MM/yyyy sesuai sheet
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'MENYIMPAN...';
+    statusBox.style.color = '#78716c';
+    statusBox.innerText = 'Sedang memperbarui Rekap_Iuran_Paguyuban...';
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'SIMPAN SETORAN IURAN RT';
+      if (res && res.status === 'success') {
+        statusBox.style.color = '#059669';
+        statusBox.innerText = '✅ ' + res.message;
+        document.getElementById('nomBayarIuran').value = '';
+        document.getElementById('chkTimpaIuran').checked = false;
+        muatDataIuranAdmin();
+        muatDashboardWarga();
+      } else {
+        statusBox.style.color = '#dc2626';
+        statusBox.innerText = '❌ Gagal: ' + (res ? res.message : 'Terjadi kesalahan');
+      }
+    }).simpanIuranPaguyuban({
+      rowHeader: rt.rowHeader,
+      rowRealisasi: rt.rowRealisasi,
+      colIndex: colIdx,
+      nominal: nom,
+      tanggal: tglFormatted,
+      modeTimpa: modeTimpa
+    }, tahunTerpilih);
+  };
+
+  function renderKontrolAdminRT(listRT) {
+    const wadah = document.getElementById('listKontrolAdminRT');
+    const badge = document.getElementById('badgeKontrolAdminRT');
+    if (!wadah) return;
+
+    let grandTotal = 0;
+    listRT.forEach(function(item) { grandTotal += (Number(item.totalPiutang) || 0); });
+
+    if (badge) {
+      if (grandTotal > 0) {
+        badge.style.background = '#fef2f2';
+        badge.style.color = '#b91c1c';
+        badge.style.borderColor = '#fecaca';
+        badge.innerText = 'Total Tunggakan: ' + formatRupiah(grandTotal);
+      } else {
+        badge.style.background = '#ecfdf5';
+        badge.style.color = '#065f46';
+        badge.style.borderColor = '#a7f3d0';
+        badge.innerText = '✓ Semua RT Lunas';
+      }
+    }
+
+    wadah.innerHTML = listRT.map(function(rt) {
+      const piutang = Number(rt.totalPiutang) || 0;
+      const adaPiutang = piutang > 0;
+      const borderCol = adaPiutang ? '#fca5a5' : '#a7f3d0';
+      const bgCol = adaPiutang ? '#fffafa' : '#f0fdf4';
+
+      let detailHtml = '';
+      if (adaPiutang && Array.isArray(rt.rincianTunggakan) && rt.rincianTunggakan.length > 0) {
+        const items = rt.rincianTunggakan.map(function(t) {
+          const infoBayar = t.realisasi > 0 ? ' (baru bayar ' + formatRupiah(t.realisasi) + ')' : ' (belum bayar)';
+          return '<div style="font-size:12px; color:#7f1d1d; padding:4px 0; border-top:1px dashed #fecaca;">' +
+                   '• <b>' + t.bulan + '</b>: kurang <b>' + formatRupiah(t.piutang) + '</b>' + infoBayar +
+                 '</div>';
+        }).join('');
+        detailHtml = '<div style="margin-top:8px; padding-top:4px;">' + items + '</div>';
+      }
+
+      return '<div style="border:1px solid ' + borderCol + '; background:' + bgCol + '; border-radius:12px; padding:12px 14px;">' +
+               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                 '<strong style="font-size:14px; color:#1c1917;">' + rt.namaRT + '</strong>' +
+                 (adaPiutang
+                   ? '<span style="background:#fee2e2; color:#b91c1c; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:800;">Tunggakan: ' + formatRupiah(piutang) + '</span>'
+                   : '<span style="background:#d1fae5; color:#065f46; padding:3px 9px; border-radius:8px; font-size:12px; font-weight:700;">✓ Lunas</span>'
+                 ) +
+               '</div>' +
+               detailHtml +
+             '</div>';
+    }).join('');
+  }
+  
   // Muat data publik dari sheet Resume1 untuk Portal Warga
     let dashboardCache = null;
   let tahunTerpilih = '';
