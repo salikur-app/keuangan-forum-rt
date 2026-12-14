@@ -497,8 +497,10 @@ function muatDataIuranAdmin() {
       }).join('');
 
       updateInfoTagihanRT();
+      renderKontrolAdminRT(cacheRTPaguyuban);
     }).getDaftarRTPaguyuban(tahunTerpilih);
   }
+
 
   window.updateInfoTagihanRT = function() {
     const idx = Number(document.getElementById('selRTPaguyuban').value) || 0;
