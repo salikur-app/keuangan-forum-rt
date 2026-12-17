@@ -281,7 +281,25 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. Input Manual / Koreksi</button>
           <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. Input Iuran Paguyuban</button>
         </div>
-      <div class="card" style="border:1px solid #fed7aa; background:#fff7ed; margin-bottom:14px;">
+    
+        <div id="tab1" class="card">
+          <div class="card-header">
+            <h3 class="card-title">Upload File e-Statement Livin' (.xlsx / .csv)</h3>
+            <div style="display:flex; gap:6px;">
+  <button onclick="bukaModalPin()" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
+  <button onclick="logoutAdmin()" style="background:none; border:1px solid #d6d3d1; padding:4px 10px; border-radius:8px; font-size:11px; cursor:pointer;">Kunci</button>
+</div>
+
+          </div>
+          <p style="font-size:12px; color:#78716c; margin-top:0;">Buka dulu file <b>e-Statement_...xlsx</b> pakai tanggal lahir lalu simpan ulang tanpa password sebelum di-upload.</p>
+          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="bacaFileExcel(event)">
+          <div id="previewContainer" class="hidden">
+            <div style="margin-bottom:10px;"><strong style="font-size:13px;" id="countLabel">0 transaksi terbaca</strong></div>
+            <div id="itemList"></div>
+            <button class="btn-submit" id="btnSimpanBulk" onclick="kirimBulk()">KIRIM TERPILIH KE BUKU BANK</button>
+          </div>
+          <div class="status-msg" id="statusBulk"></div>
+            <div class="card" style="border:1px solid #fed7aa; background:#fff7ed; margin-bottom:14px;">
         <div style="font-size:13px; font-weight:700; color:#9a3412; margin-bottom:6px;">
           🔗 Lampiran Tautan Rekening Koran  (Google Drive)
         </div>
@@ -314,25 +332,7 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
         </button>
         <div class="status-msg" id="statusLinkDrive"></div>
       </div>
-
-        <div id="tab1" class="card">
-          <div class="card-header">
-            <h3 class="card-title">Upload File e-Statement Livin' (.xlsx / .csv)</h3>
-            <div style="display:flex; gap:6px;">
-  <button onclick="bukaModalPin()" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
-  <button onclick="logoutAdmin()" style="background:none; border:1px solid #d6d3d1; padding:4px 10px; border-radius:8px; font-size:11px; cursor:pointer;">Kunci</button>
-</div>
-
-          </div>
-          <p style="font-size:12px; color:#78716c; margin-top:0;">Buka dulu file <b>e-Statement_...xlsx</b> pakai tanggal lahir lalu simpan ulang tanpa password sebelum di-upload.</p>
-          <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" onchange="bacaFileExcel(event)">
-          <div id="previewContainer" class="hidden">
-            <div style="margin-bottom:10px;"><strong style="font-size:13px;" id="countLabel">0 transaksi terbaca</strong></div>
-            <div id="itemList"></div>
-            <button class="btn-submit" id="btnSimpanBulk" onclick="kirimBulk()">KIRIM TERPILIH KE BUKU BANK</button>
-          </div>
-          <div class="status-msg" id="statusBulk"></div>
-        </div>
+    </div>
 
         <div id="tab2" class="card hidden">
           <div class="card-header">
