@@ -1865,21 +1865,38 @@ Terima kasih.
   };
 
 </script>
-    <script>
+<script>
   window.gantiMode = function(mode) {
     const viewWarga = document.getElementById('viewWarga');
     const viewAdmin = document.getElementById('viewAdmin');
     const btnWarga = document.getElementById('btnModeWarga');
     const btnAdmin = document.getElementById('btnModeAdmin');
+    const loginCard = document.getElementById('adminLoginCard');
 
     if (mode === 'admin') {
-      if (viewWarga) viewWarga.classList.add('hidden');
-      if (viewAdmin) viewAdmin.classList.remove('hidden');
+      if (viewWarga) {
+        viewWarga.classList.add('hidden');
+        viewWarga.style.display = 'none';
+      }
+      if (viewAdmin) {
+        viewAdmin.classList.remove('hidden');
+        viewAdmin.style.display = 'block';
+      }
+      if (loginCard) {
+        loginCard.classList.remove('hidden');
+        loginCard.style.display = 'block';
+      }
       if (btnWarga) btnWarga.classList.remove('active');
       if (btnAdmin) btnAdmin.classList.add('active');
     } else {
-      if (viewAdmin) viewAdmin.classList.add('hidden');
-      if (viewWarga) viewWarga.classList.remove('hidden');
+      if (viewAdmin) {
+        viewAdmin.classList.add('hidden');
+        viewAdmin.style.display = 'none';
+      }
+      if (viewWarga) {
+        viewWarga.classList.remove('hidden');
+        viewWarga.style.display = 'block';
+      }
       if (btnAdmin) btnAdmin.classList.remove('active');
       if (btnWarga) btnWarga.classList.add('active');
     }
