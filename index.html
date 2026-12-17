@@ -1865,5 +1865,26 @@ Terima kasih.
   };
 
 </script>
+    <script>
+  window.gantiMode = function(mode) {
+    const viewWarga = document.getElementById('viewWarga');
+    const viewAdmin = document.getElementById('viewAdmin');
+    const btnWarga = document.getElementById('btnModeWarga');
+    const btnAdmin = document.getElementById('btnModeAdmin');
+
+    if (mode === 'admin') {
+      if (viewWarga) viewWarga.classList.add('hidden');
+      if (viewAdmin) viewAdmin.classList.remove('hidden');
+      if (btnWarga) btnWarga.classList.remove('active');
+      if (btnAdmin) btnAdmin.classList.add('active');
+    } else {
+      if (viewAdmin) viewAdmin.classList.add('hidden');
+      if (viewWarga) viewWarga.classList.remove('hidden');
+      if (btnAdmin) btnAdmin.classList.remove('active');
+      if (btnWarga) btnWarga.classList.add('active');
+    }
+  };
+</script>
+
 </body>
 </html>
