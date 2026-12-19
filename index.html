@@ -249,32 +249,43 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           </button>
         </div>
       </div>
+      
       <!-- Workspace Input Bendahara -->
       <div id="adminWorkspace" class="hidden">
-   <div id="boxGantiPin" class="card hidden" style="border:1px solid #f59e0b; background:#fffbeb;">
-     <div class="card-header" style="margin-bottom:10px;">
-       <h4 class="card-title" style="font-size:14px;">🔑 Ubah PIN Admin Bendahara</h4>
-       <button onclick="tutupModalPin()" style="background:none; border:none; font-size:16px; cursor:pointer; color:#78716c;">✕</button>
-     </div>
-     <div class="row-2">
-       <div>
-         <label>PIN Lama</label>
-         <div style="position:relative;">
-           <input type="password" id="pinLamaInput" maxlength="6" inputmode="numeric" placeholder="PIN saat ini" style="padding-right:38px;">
-           <button type="button" onclick="toggleLihatPin('pinLamaInput', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:#78716c;">👁️</button>
-         </div>
-       </div>
-       <div>
-         <label>PIN Baru (4–6 Digit)</label>
-         <div style="position:relative;">
-           <input type="password" id="pinBaruInput" maxlength="6" inputmode="numeric" placeholder="PIN baru" style="padding-right:38px;">
-           <button type="button" onclick="toggleLihatPin('pinBaruInput', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:#78716c;">👁️</button>
-         </div>
-       </div>
-     </div>
-     <button class="btn-submit" id="btnSimpanPin" onclick="prosesGantiPin()" style="background:#c2410c;">SIMPAN PIN BARU</button>
-     <div class="status-msg" id="statusPin"></div>
-   </div>
+        <div id="boxGantiPin" class="card hidden" style="border:1px solid #f59e0b; background:#fffbeb;">
+          <div class="card-header" style="margin-bottom:10px;">
+            <h4 class="card-title" id="judulModalPin" style="font-size:14px;">🔑 Ubah PIN Admin Bendahara</h4>
+            <button onclick="tutupModalPin()" style="background:none; border:none; font-size:16px; cursor:pointer; color:#78716c;">✕</button>
+          </div>
+
+          <!-- Pilihan Target Akun (Otomatis muncul hanya saat login Super Admin) -->
+          <div id="boxPilihTargetPin" class="hidden" style="margin-bottom:10px;">
+            <label>Pilih Akun yang Ingin Diubah PIN-nya</label>
+            <select id="selTargetPin" onchange="sesuaikanFormPin()" style="margin:0; font-weight:700; color:#9a3412;">
+              <option value="bendahara">🔄 Reset PIN Bendahara (Tanpa PIN Lama)</option>
+              <option value="superadmin">👑 Ubah PIN Super Admin Sendiri</option>
+            </select>
+          </div>
+
+          <div class="row-2">
+            <div id="kolomPinLama">
+              <label id="lblPinLama">PIN Lama</label>
+              <div style="position:relative;">
+                <input type="password" id="pinLamaInput" maxlength="6" inputmode="numeric" placeholder="PIN saat ini" style="padding-right:38px;">
+                <button type="button" onclick="toggleLihatPin('pinLamaInput', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:#78716c;">👁️</button>
+              </div>
+            </div>
+            <div>
+              <label id="lblPinBaru">PIN Baru (4–6 Digit)</label>
+              <div style="position:relative;">
+                <input type="password" id="pinBaruInput" maxlength="6" inputmode="numeric" placeholder="PIN baru" style="padding-right:38px;">
+                <button type="button" onclick="toggleLihatPin('pinBaruInput', this)" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:16px; color:#78716c;">👁️</button>
+              </div>
+            </div>
+          </div>
+          <button class="btn-submit" id="btnSimpanPin" onclick="prosesGantiPin()" style="background:#c2410c;">SIMPAN PIN BARU</button>
+          <div class="status-msg" id="statusPin"></div>
+        </div>
 
         <div class="tabs">
           <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Import e-Statement Livin'</button>
@@ -286,9 +297,9 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <div class="card-header">
             <h3 class="card-title">Upload File e-Statement Livin' (.xlsx / .csv)</h3>
             <div style="display:flex; gap:6px;">
-  <button onclick="bukaModalPin()" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
-  <button onclick="logoutAdmin()" style="background:none; border:1px solid #d6d3d1; padding:4px 10px; border-radius:8px; font-size:11px; cursor:pointer;">Kunci</button>
-</div>
+              <button onclick="bukaModalPin()" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:4px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">🔑 Ganti PIN</button>
+              <button onclick="logoutAdmin()" style="background:none; border:1px solid #d6d3d1; padding:4px 10px; border-radius:8px; font-size:11px; cursor:pointer;">Kunci</button>
+            </div>
 
           </div>
           <p style="font-size:12px; color:#78716c; margin-top:0;">Buka dulu file <b>e-Statement_...xlsx</b> pakai tanggal lahir lalu simpan ulang tanpa password sebelum di-upload.</p>
@@ -1899,6 +1910,139 @@ Terima kasih.
       if (btnAdmin) btnAdmin.classList.remove('active');
       if (btnWarga) btnWarga.classList.add('active');
     }
+  };
+</script>
+<script>
+  window.roleAdminAktif = '';
+
+  window.sesuaikanFormPin = function() {
+    const selTarget = document.getElementById('selTargetPin');
+    const kolomLama = document.getElementById('kolomPinLama');
+    const lblBaru = document.getElementById('lblPinBaru');
+    if (!selTarget || !kolomLama) return;
+
+    if (window.roleAdminAktif === 'superadmin' && selTarget.value === 'bendahara') {
+      kolomLama.classList.add('hidden');
+      if (lblBaru) lblBaru.innerText = 'PIN Bendahara Baru (4–6 Digit)';
+    } else {
+      kolomLama.classList.remove('hidden');
+      if (lblBaru) lblBaru.innerText = 'PIN Baru (4–6 Digit)';
+    }
+  };
+
+  window.bukaModalPin = function() {
+    const box = document.getElementById('boxGantiPin');
+    const boxTarget = document.getElementById('boxPilihTargetPin');
+    const judul = document.getElementById('judulModalPin');
+    if (!box) return;
+
+    box.classList.remove('hidden');
+    if (window.roleAdminAktif === 'superadmin') {
+      if (judul) judul.innerText = '👑 Pengaturan PIN (Super Admin)';
+      if (boxTarget) boxTarget.classList.remove('hidden');
+      window.sesuaikanFormPin();
+    } else {
+      if (judul) judul.innerText = '🔑 Ubah PIN Admin Bendahara';
+      if (boxTarget) boxTarget.classList.add('hidden');
+      document.getElementById('kolomPinLama').classList.remove('hidden');
+    }
+  };
+
+  window.tutupModalPin = function() {
+    const box = document.getElementById('boxGantiPin');
+    if (box) box.classList.add('hidden');
+    const inLama = document.getElementById('pinLamaInput');
+    const inBaru = document.getElementById('pinBaruInput');
+    const msg = document.getElementById('statusPin');
+    if (inLama) inLama.value = '';
+    if (inBaru) inBaru.value = '';
+    if (msg) msg.innerText = '';
+  };
+
+  window.prosesGantiPin = function() {
+    const lama = document.getElementById('pinLamaInput').value.trim();
+    const baru = document.getElementById('pinBaruInput').value.trim();
+    const btn  = document.getElementById('btnSimpanPin');
+    const msg  = document.getElementById('statusPin');
+    const selTarget = document.getElementById('selTargetPin');
+    const targetRole = (window.roleAdminAktif === 'superadmin' && selTarget) ? selTarget.value : 'bendahara';
+    const butuhPinLama = !(window.roleAdminAktif === 'superadmin' && targetRole === 'bendahara');
+
+    if ((butuhPinLama && !lama) || baru.length < 4 || baru.length > 6) {
+      msg.style.color = '#dc2626';
+      msg.innerText = butuhPinLama
+        ? 'Isi PIN lama dan PIN baru (4–6 digit angka).'
+        : 'Isi PIN Bendahara baru (4–6 digit angka).';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'MENYIMPAN...';
+    msg.innerText = '';
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'SIMPAN PIN BARU';
+      if (res && res.status === 'success') {
+        msg.style.color = '#059669';
+        msg.innerText = '✓ ' + res.message;
+        setTimeout(window.tutupModalPin, 1500);
+      } else {
+        msg.style.color = '#dc2626';
+        msg.innerText = res ? res.message : 'Gagal mengubah PIN.';
+      }
+    }).gantiPinBendahara(lama, baru, window.roleAdminAktif, targetRole);
+  };
+
+  // Pantau status login dari respons server untuk mengubah tombol header menjadi 👑 Super Admin
+  const origLogout = window.logoutAdmin;
+  window.logoutAdmin = function() {
+    window.roleAdminAktif = '';
+    const btnModeAdmin = document.getElementById('btnModeAdmin');
+    if (btnModeAdmin) btnModeAdmin.innerHTML = '🔐 Admin Bendahara';
+    if (typeof origLogout === 'function') origLogout();
+  };
+
+  // Bungkus loginAdmin yang ada agar membaca res.role ('superadmin' vs 'bendahara')
+  const origLoginAdmin = window.loginAdmin;
+  window.loginAdmin = function() {
+    const pin = document.getElementById('pinInput').value.trim();
+    const tahunEl = document.getElementById('pilihTahunGlobal');
+    const tahun = tahunEl ? tahunEl.value : '2026';
+    const btn = document.getElementById('btnLogin');
+    const msg = document.getElementById('loginStatus');
+
+    if (pin.length < 4) {
+      msg.style.color = '#dc2626';
+      msg.innerText = 'Masukkan minimal 4 digit PIN.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'MEMVERIFIKASI...';
+    msg.innerText = '';
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'BUKA WORKSPACE';
+      if (res && res.status === 'success') {
+        window.roleAdminAktif = res.role || 'bendahara';
+        const btnModeAdmin = document.getElementById('btnModeAdmin');
+        if (btnModeAdmin) {
+          btnModeAdmin.innerHTML = (window.roleAdminAktif === 'superadmin')
+            ? '👑 Super Admin'
+            : '🔐 Admin Bendahara';
+        }
+        document.getElementById('adminLoginCard').classList.add('hidden');
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        if (typeof isiDropdownCoa === 'function') {
+          isiDropdownCoa(res.coa || []);
+        }
+      } else {
+        msg.style.color = '#dc2626';
+        msg.innerText = res ? res.message : 'PIN salah!';
+      }
+    }).getAdminInitData(pin, tahun);
   };
 </script>
 
