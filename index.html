@@ -287,10 +287,11 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           <div class="status-msg" id="statusPin"></div>
         </div>
 
-        <div class="tabs">
-          <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Import e-Statement Livin'</button>
-          <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. Input Manual / Koreksi</button>
-          <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. Input Iuran Paguyuban</button>
+               <div class="tabs">
+          <button class="tab-btn active" id="tabBtn1" onclick="switchTab(1)">1. Import e-Statement</button>
+          <button class="tab-btn" id="tabBtn2" onclick="switchTab(2)">2. Input Manual</button>
+          <button class="tab-btn" id="tabBtn3" onclick="switchTab(3)">3. Iuran Paguyuban</button>
+          <button class="tab-btn" id="tabBtn4" onclick="switchTab(4)">4. RAB &amp; Program</button>
         </div>
     
         <div id="tab1" class="card">
@@ -437,6 +438,50 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
           </div>
           <div id="listKontrolAdminRT" style="display:grid; gap:10px;"></div>
         </div>
+                <div id="tab4" class="card hidden">
+          <div class="card-header">
+            <h3 class="card-title">Buat / Edit RAB Program &amp; Pembagian Proporsional per RT</h3>
+          </div>
+          <p style="font-size:12px; color:#78716c; margin-top:0;">
+            Gunakan menu ini jika ada program khusus dengan <b>Target RAB</b> dan patungan proporsional tiap RT. Saat mencatat mutasi di <b>Buku Bank</b>, awali keterangan dengan <b>[tag]</b> (contoh: <code>[kerukan] Setoran Swadaya RT 05</code>).
+          </p>
+
+          <div class="row-2">
+            <div>
+              <label>Tag Kegiatan (Kata Kunci Pendek)</label>
+              <input type="text" id="rabTagInput" placeholder="Contoh: kerukan atau cctv">
+            </div>
+            <div>
+              <label>Total RAB Keseluruhan (Rp)</label>
+              <input type="number" id="rabTotalInput" placeholder="Contoh: 15000000" min="1" oninput="hitungSelisihRab()">
+            </div>
+          </div>
+
+          <label>Nama Resmi Program / Kegiatan (Tampil ke Warga)</label>
+          <input type="text" id="rabNamaInput" placeholder="Contoh: Normalisasi Saluran & Retensi 2026">
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 8px;">
+            <strong style="font-size:13px; color:#1c1917;">Pembagian Target Iuran per RT (Proporsional)</strong>
+            <button type="button" onclick="bagiRataRab()"
+                    style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:700; cursor:pointer;">
+              ⚖️ Bagi Rata Otomatis
+            </button>
+          </div>
+
+          <div id="wadahInputRabRT" style="display:grid; gap:8px; background:#fafaf9; border:1px solid #e7e5e4; padding:12px; border-radius:10px; margin-bottom:10px;">
+            <!-- Baris input tiap RT otomatis terisi oleh script di bawah -->
+          </div>
+
+          <div id="infoSelisihRab" style="font-size:12px; font-weight:700; padding:8px 12px; border-radius:8px; background:#f5f5f4; color:#57534e; margin-bottom:12px;">
+            Total Terbagi: Rp 0 | Selisih dari RAB: Rp 0
+          </div>
+
+          <button type="button" class="btn-submit" id="btnSimpanRab" onclick="prosesSimpanRab()" style="background:#065f46;">
+            SIMPAN RAB PROGRAM KE PORTAL WARGA
+          </button>
+          <div class="status-msg" id="statusRab"></div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -710,6 +755,7 @@ function muatDataIuranAdmin() {
       renderPiutangPaguyuban(res.rekapPaguyuban || []);
             // Render langsung Laporan Kegiatan setiap kali data tahun dimuat
       const listKeg = res.laporanKegiatan || [];
+      window.dashboardDataCache = res;
       const lblKeg = document.getElementById('lblKegiatanTerpilih');
       const menuKeg = document.getElementById('menuListKegiatan');
       const wadahKeg = document.getElementById('wadahDetailKegiatan');
@@ -2040,6 +2086,177 @@ Terima kasih.
         msg.innerText = res ? res.message : 'PIN salah!';
       }
     }).getAdminInitData(pin, tahun);
+  };
+</script>
+<script>
+  // 1. Pastikan switchTab mendukung Tab 1 sampai Tab 4
+  const origSwitchTab = window.switchTab;
+  window.switchTab = function(no) {
+    for (let i = 1; i <= 4; i++) {
+      const elTab = document.getElementById('tab' + i);
+      const elBtn = document.getElementById('tabBtn' + i);
+      if (elTab) {
+        if (i === no) {
+          elTab.classList.remove('hidden');
+          elTab.style.display = 'block';
+        } else {
+          elTab.classList.add('hidden');
+          elTab.style.display = 'none';
+        }
+      }
+      if (elBtn) {
+        if (i === no) elBtn.classList.add('active');
+        else elBtn.classList.remove('active');
+      }
+    }
+    if (no === 4) window.siapkanFormRabRT();
+    if (typeof origSwitchTab === 'function' && no <= 3) origSwitchTab(no);
+  };
+
+  // 2. Bangun daftar baris RT otomatis (mengikuti data Rekap_Iuran_Paguyuban atau default RT 01-RT 06)
+  window.siapkanFormRabRT = function() {
+    const wadah = document.getElementById('wadahInputRabRT');
+    if (!wadah || wadah.dataset.loaded === '1') return;
+
+    let daftarNamaRT = ['RT 01', 'RT 02', 'RT 03', 'RT 04', 'RT 05', 'RT 06'];
+    if (window.dashboardDataCache && Array.isArray(window.dashboardDataCache.rekapPaguyuban)) {
+      const ambilRT = window.dashboardDataCache.rekapPaguyuban
+        .map(r => String(r.namaRT || '').trim())
+        .filter(n => n && !n.startsWith('⚠️'));
+      if (ambilRT.length > 0) daftarNamaRT = ambilRT;
+    }
+
+    wadah.innerHTML = daftarNamaRT.map(function(rt) {
+      return '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
+               '<span style="font-size:13px; font-weight:700; color:#1c1917; min-width:90px;">' + rt + '</span>' +
+               '<input type="number" class="input-rab-rt" data-rt="' + rt + '" placeholder="Target Rp (contoh: 2500000)" min="0" oninput="hitungSelisihRab()" style="margin:0; text-align:right; font-weight:700;">' +
+             '</div>';
+    }).join('');
+    wadah.dataset.loaded = '1';
+  };
+
+  window.bagiRataRab = function() {
+    window.siapkanFormRabRT();
+    const total = Number(document.getElementById('rabTotalInput').value) || 0;
+    const inputs = document.querySelectorAll('.input-rab-rt');
+    if (total <= 0 || inputs.length === 0) return;
+
+    const perRT = Math.round(total / inputs.length);
+    inputs.forEach(function(inp, idx) {
+      if (idx === inputs.length - 1) {
+        // Sisa pembulatan masuk ke RT terakhir agar pas 100% dengan Total RAB
+        inp.value = total - (perRT * (inputs.length - 1));
+      } else {
+        inp.value = perRT;
+      }
+    });
+    window.hitungSelisihRab();
+  };
+
+  window.hitungSelisihRab = function() {
+    const totalRab = Number(document.getElementById('rabTotalInput').value) || 0;
+    const inputs = document.querySelectorAll('.input-rab-rt');
+    let terbagi = 0;
+    inputs.forEach(function(inp) { terbagi += (Number(inp.value) || 0); });
+
+    const selisih = totalRab - terbagi;
+    const box = document.getElementById('infoSelisihRab');
+    if (!box) return;
+
+    const fmt = function(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
+    if (totalRab > 0 && selisih === 0) {
+      box.style.background = '#ecfdf5';
+      box.style.color = '#065f46';
+      box.innerText = '✓ Klop 100%! Total Terbagi: ' + fmt(terbagi) + ' (Selisih: Rp 0)';
+    } else {
+      box.style.background = '#fffbeb';
+      box.style.color = '#b45309';
+      box.innerText = 'Total Terbagi: ' + fmt(terbagi) + ' | Sisa belum terbagi: ' + fmt(selisih);
+    }
+  };
+
+  window.prosesSimpanRab = function() {
+    const pin = document.getElementById('pinInput').value.trim();
+    const tahunEl = document.getElementById('pilihTahunGlobal');
+    const tahun = tahunEl ? tahunEl.value : '2026';
+    const tag = document.getElementById('rabTagInput').value.trim();
+    const namaProgram = document.getElementById('rabNamaInput').value.trim();
+    const totalRab = Number(document.getElementById('rabTotalInput').value) || 0;
+    const btn = document.getElementById('btnSimpanRab');
+    const msg = document.getElementById('statusRab');
+
+    const daftarRT = [];
+    document.querySelectorAll('.input-rab-rt').forEach(function(inp) {
+      daftarRT.push({
+        namaRT: inp.dataset.rt,
+        target: Number(inp.value) || 0
+      });
+    });
+
+    if (!tag || !namaProgram || totalRab <= 0) {
+      msg.style.color = '#dc2626';
+      msg.innerText = 'Isi Tag Kegiatan, Nama Program, dan Total RAB terlebih dahulu.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'MENYIMPAN RAB...';
+    msg.innerText = '';
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'SIMPAN RAB PROGRAM KE PORTAL WARGA';
+      if (res && res.status === 'success') {
+        msg.style.color = '#059669';
+        msg.innerText = '✓ ' + res.message;
+      } else {
+        msg.style.color = '#dc2626';
+        msg.innerText = res ? res.message : 'Gagal menyimpan RAB.';
+      }
+    }).simpanRabKegiatan(pin, {
+      tag: tag,
+      namaProgram: namaProgram,
+      totalRab: totalRab,
+      daftarRT: daftarRT
+    }, tahun);
+  };
+
+  // 3. Render otomatis Progress Bar RAB + Tabel Setoran per RT di Portal Warga
+  window.renderKotakRabWarga = function(keg) {
+    if (!keg || !keg.totalRab || keg.totalRab <= 0) return '';
+    const fmt = function(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
+    const persen = Math.min(100, Math.round((keg.totalMasuk / keg.totalRab) * 100));
+
+    let html = '<div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:12px; margin-bottom:12px;">' +
+                 '<div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#92400e; margin-bottom:6px;">' +
+                   '<span>🎯 Target RAB: ' + fmt(keg.totalRab) + '</span>' +
+                   '<span>Terkumpul: ' + persen + '%</span>' +
+                 '</div>' +
+                 '<div style="width:100%; height:10px; background:#fef3c7; border-radius:999px; overflow:hidden; margin-bottom:10px;">' +
+                   '<div style="width:' + persen + '%; height:100%; background:#059669; border-radius:999px;"></div>' +
+                 '</div>';
+
+    if (Array.isArray(keg.rincianRT) && keg.rincianRT.length > 0) {
+      html += '<div style="font-size:12px; font-weight:700; color:#1c1917; margin-bottom:6px;">Rekap Setoran Swadaya per RT:</div>' +
+              '<div style="display:grid; gap:6px;">';
+      keg.rincianRT.forEach(function(r) {
+        const lunas = r.target > 0 && r.terbayar >= r.target;
+        const badge = lunas
+          ? '<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">✓ LUNAS</span>'
+          : '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">Kurang ' + fmt(r.sisa) + '</span>';
+
+        html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #fde68a; padding:7px 10px; border-radius:8px; font-size:12px;">' +
+                  '<div><strong>' + r.namaRT + '</strong> <span style="color:#78716c;">(Target: ' + fmt(r.target) + ')</span></div>' +
+                  '<div style="text-align:right;">' +
+                    '<div style="font-weight:700; color:#065f46;">Masuk: ' + fmt(r.terbayar) + '</div>' +
+                    badge +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
   };
 </script>
 
