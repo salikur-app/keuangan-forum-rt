@@ -2259,6 +2259,60 @@ Terima kasih.
     return html;
   };
 </script>
+<script>
+  window.renderKotakRabWarga = function(keg) {
+    if (!keg || !keg.totalRab || keg.totalRab <= 0) return '';
+    const fmt = function(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); };
+    const persen = Math.min(100, Math.round((keg.totalMasuk / keg.totalRab) * 100));
+
+    let html = '<div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:12px; margin-bottom:14px;">' +
+                 '<div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#92400e; margin-bottom:6px;">' +
+                   '<span>🎯 Target RAB: ' + fmt(keg.totalRab) + '</span>' +
+                   '<span>Terkumpul: ' + persen + '%</span>' +
+                 '</div>' +
+                 '<div style="width:100%; height:10px; background:#fef3c7; border-radius:999px; overflow:hidden; margin-bottom:10px;">' +
+                   '<div style="width:' + persen + '%; height:100%; background:#059669; border-radius:999px;"></div>' +
+                 '</div>';
+
+    if (Array.isArray(keg.rincianRT) && keg.rincianRT.length > 0) {
+      html += '<div style="font-size:12px; font-weight:700; color:#1c1917; margin-bottom:6px;">Rekap Setoran Swadaya per RT:</div>' +
+              '<div style="display:grid; gap:6px;">';
+      keg.rincianRT.forEach(function(r) {
+        const lunas = r.target > 0 && r.terbayar >= r.target;
+        const badge = lunas
+          ? '<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">✓ LUNAS</span>'
+          : '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700;">Kurang ' + fmt(r.sisa) + '</span>';
+
+        html += '<div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid #fde68a; padding:7px 10px; border-radius:8px; font-size:12px;">' +
+                  '<div><strong>' + r.namaRT + '</strong> <span style="color:#78716c;">(Target: ' + fmt(r.target) + ')</span></div>' +
+                  '<div style="text-align:right;">' +
+                    '<div style="font-weight:700; color:#065f46;">Masuk: ' + fmt(r.terbayar) + '</div>' +
+                    badge +
+                  '</div>' +
+                '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  };
+
+  setInterval(function() {
+    const wadah = document.getElementById('wadahDetailKegiatan');
+    const idxInput = document.getElementById('pilihKegiatanWarga');
+    const listKeg = (window.dashboardDataCache && window.dashboardDataCache.laporanKegiatan) || [];
+    if (!wadah || !idxInput || listKeg.length === 0) return;
+
+    const idx = Number(idxInput.value) || 0;
+    const keg = listKeg.at(idx);
+    if (!keg || !keg.totalRab || keg.totalRab <= 0) return;
+
+    if (wadah.querySelector('#kotakRabAktif_' + idx)) return;
+
+    const htmlRab = '<div id="kotakRabAktif_' + idx + '">' + window.renderKotakRabWarga(keg) + '</div>';
+    wadah.insertAdjacentHTML('afterbegin', htmlRab);
+  }, 400);
+</script>
 
 </body>
 </html>
