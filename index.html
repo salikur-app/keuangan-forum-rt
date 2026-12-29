@@ -402,10 +402,29 @@ if (typeof window.google === "undefined" || !window.google.script || !window.goo
             </div>
           </div>
 
-          <div style="background:#f5f5f4; border:1px solid #e7e5e4; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-            <span>Tagihan Bulan Ini: <strong id="lblTagihanRT">Rp 0</strong></span>
-            <span>Sudah Terbayar: <strong id="lblTerbayarRT" style="color:#059669;">Rp 0</strong></span>
-            <span>Sisa Kurang: <strong id="lblSisaRT" style="color:#dc2626;">Rp 0</strong></span>
+                   <div style="background:#f5f5f4; border:1px solid #e7e5e4; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12.5px;">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:center;">
+              <span>
+                Tagihan Bulan Ini: <strong id="lblTagihanRT">Rp 0</strong>
+                <button type="button" onclick="toggleEditTagihanRT()"
+                        style="margin-left:6px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b; padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">
+                  ✏️ Ubah
+                </button>
+              </span>
+              <span>Sudah Terbayar: <strong id="lblTerbayarRT" style="color:#059669;">Rp 0</strong></span>
+              <span>Sisa Kurang: <strong id="lblSisaRT" style="color:#dc2626;">Rp 0</strong></span>
+            </div>
+
+            <div id="boxEditTagihanRT" class="hidden" style="margin-top:10px; padding-top:10px; border-top:1px dashed #d6d3d1; display:none;">
+              <label style="font-size:11.5px; color:#92400e;">Sesuaikan Nominal Tagihan Bulan Ini (Rp) — Jika Jumlah KK/Warga Kontrak Berubah</label>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="number" id="inputTagihanRTBaru" placeholder="Contoh: 6200000" min="0" style="margin:0; font-weight:700;">
+                <button type="button" id="btnSimpanTagihanSaja" onclick="simpanTagihanRTSaja()"
+                        style="background:#d97706; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;">
+                  Simpan Tagihan
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="row-2">
@@ -2312,6 +2331,87 @@ Terima kasih.
     const htmlRab = '<div id="kotakRabAktif_' + idx + '">' + window.renderKotakRabWarga(keg) + '</div>';
     wadah.insertAdjacentHTML('afterbegin', htmlRab);
   }, 400);
+</script>
+<script>
+  window.toggleEditTagihanRT = function() {
+    const box = document.getElementById('boxEditTagihanRT');
+    const inp = document.getElementById('inputTagihanRTBaru');
+    const lbl = document.getElementById('lblTagihanRT');
+    if (!box) return;
+
+    const sedangTampil = box.style.display === 'block';
+    if (sedangTampil) {
+      box.classList.add('hidden');
+      box.style.display = 'none';
+    } else {
+      box.classList.remove('hidden');
+      box.style.display = 'block';
+      if (inp && lbl) {
+        const angkaSaatIni = Number(lbl.innerText.replace(/[^\d]/g, '')) || '';
+        inp.value = angkaSaatIni;
+        inp.focus();
+      }
+    }
+  };
+
+  window.simpanTagihanRTSaja = function() {
+    const selRT = document.getElementById('selRTPaguyuban');
+    const selBln = document.getElementById('selBulanPaguyuban');
+    const inpTagihan = document.getElementById('inputTagihanRTBaru');
+    const btn = document.getElementById('btnSimpanTagihanSaja');
+    const msg = document.getElementById('statusIuranBox');
+    const tahunEl = document.getElementById('pilihTahunGlobal');
+    const tahun = tahunEl ? tahunEl.value : '2026';
+
+    const tagihanBaru = Number(inpTagihan ? inpTagihan.value : 0) || 0;
+    if (!selRT || !selRT.value || !selBln || !selBln.value || tagihanBaru <= 0) {
+      if (msg) {
+        msg.style.color = '#dc2626';
+        msg.innerText = 'Pilih RT, Bulan, dan isi nominal tagihan baru yang valid.';
+      }
+      return;
+    }
+
+    // Ambil rowHeader & rowRealisasi dari value dropdown RT (format umum: "rowHeader|rowRealisasi" atau indeks)
+    const parts = String(selRT.value).split('|');
+    let rowHeader = Number(parts[0]) || 0;
+    let rowRealisasi = Number(parts[1]) || 0;
+
+    if (!rowHeader && Array.isArray(window.daftarRTPaguyubanCache)) {
+      const rtObj = window.daftarRTPaguyubanCache[Number(selRT.value)];
+      if (rtObj) {
+        rowHeader = rtObj.rowHeader;
+        rowRealisasi = rtObj.rowRealisasi;
+      }
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Menyimpan...';
+    if (msg) msg.innerText = '';
+
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false;
+      btn.innerText = 'Simpan Tagihan';
+      if (res && res.status === 'success') {
+        if (msg) {
+          msg.style.color = '#059669';
+          msg.innerText = '✓ ' + res.message;
+        }
+        document.getElementById('lblTagihanRT').innerText = 'Rp ' + tagihanBaru.toLocaleString('id-ID');
+        window.toggleEditTagihanRT();
+        if (typeof muatDataPaguyuban === 'function') muatDataPaguyuban();
+      } else if (msg) {
+        msg.style.color = '#dc2626';
+        msg.innerText = res ? res.message : 'Gagal memperbarui tagihan.';
+      }
+    }).simpanIuranPaguyuban({
+      rowHeader: rowHeader,
+      rowRealisasi: rowRealisasi,
+      colIndex: Number(selBln.value),
+      nominal: 0,
+      nominalTagihanBaru: tagihanBaru
+    }, tahun);
+  };
 </script>
 
 </body>
