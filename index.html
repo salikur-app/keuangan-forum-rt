@@ -2355,39 +2355,29 @@ Terima kasih.
   };
 
   window.simpanTagihanRTSaja = function() {
-    const selRT = document.getElementById('selRTPaguyuban');
-    const selBln = document.getElementById('selBulanPaguyuban');
+    const idx = Number(document.getElementById('selRTPaguyuban').value) || 0;
+    const colIdx = Number(document.getElementById('selBulanPaguyuban').value) || 0;
+    const rt = (typeof cacheRTPaguyuban !== 'undefined') ? cacheRTPaguyuban[idx] : null;
     const inpTagihan = document.getElementById('inputTagihanRTBaru');
     const btn = document.getElementById('btnSimpanTagihanSaja');
     const msg = document.getElementById('statusIuranBox');
-    const tahunEl = document.getElementById('pilihTahunGlobal');
-    const tahun = tahunEl ? tahunEl.value : '2026';
-
     const tagihanBaru = Number(inpTagihan ? inpTagihan.value : 0) || 0;
-    if (!selRT || !selRT.value || !selBln || !selBln.value || tagihanBaru <= 0) {
+    const thn = (typeof tahunTerpilih !== 'undefined') ? tahunTerpilih : '2026';
+
+    if (!rt || !colIdx || tagihanBaru <= 0) {
       if (msg) {
         msg.style.color = '#dc2626';
-        msg.innerText = 'Pilih RT, Bulan, dan isi nominal tagihan baru yang valid.';
+        msg.innerText = '⚠️ Pilih RT, bulan, dan masukkan nominal tagihan baru yang valid.';
       }
       return;
     }
 
-    // Ambil rowHeader & rowRealisasi dari value dropdown RT (format umum: "rowHeader|rowRealisasi" atau indeks)
-    const parts = String(selRT.value).split('|');
-    let rowHeader = Number(parts[0]) || 0;
-    let rowRealisasi = Number(parts[1]) || 0;
-
-    if (!rowHeader && Array.isArray(window.daftarRTPaguyubanCache)) {
-      const rtObj = window.daftarRTPaguyubanCache[Number(selRT.value)];
-      if (rtObj) {
-        rowHeader = rtObj.rowHeader;
-        rowRealisasi = rtObj.rowRealisasi;
-      }
-    }
-
     btn.disabled = true;
     btn.innerText = 'Menyimpan...';
-    if (msg) msg.innerText = '';
+    if (msg) {
+      msg.style.color = '#78716c';
+      msg.innerText = 'Memperbarui nominal tagihan bulan ini...';
+    }
 
     google.script.run.withSuccessHandler(function(res) {
       btn.disabled = false;
@@ -2395,22 +2385,22 @@ Terima kasih.
       if (res && res.status === 'success') {
         if (msg) {
           msg.style.color = '#059669';
-          msg.innerText = '✓ ' + res.message;
+          msg.innerText = '✅ ' + res.message;
         }
-        document.getElementById('lblTagihanRT').innerText = 'Rp ' + tagihanBaru.toLocaleString('id-ID');
         window.toggleEditTagihanRT();
-        if (typeof muatDataPaguyuban === 'function') muatDataPaguyuban();
+        if (typeof muatDataIuranAdmin === 'function') muatDataIuranAdmin();
+        if (typeof muatDashboardWarga === 'function') muatDashboardWarga();
       } else if (msg) {
         msg.style.color = '#dc2626';
-        msg.innerText = res ? res.message : 'Gagal memperbarui tagihan.';
+        msg.innerText = '❌ Gagal: ' + (res ? res.message : 'Gagal memperbarui tagihan.');
       }
     }).simpanIuranPaguyuban({
-      rowHeader: rowHeader,
-      rowRealisasi: rowRealisasi,
-      colIndex: Number(selBln.value),
+      rowHeader: rt.rowHeader,
+      rowRealisasi: rt.rowRealisasi,
+      colIndex: colIdx,
       nominal: 0,
       nominalTagihanBaru: tagihanBaru
-    }, tahun);
+    }, thn);
   };
 </script>
 
