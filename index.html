@@ -2423,7 +2423,7 @@ Terima kasih.
       if (!wadah) return;
       wadah.querySelectorAll('span, div').forEach(function(el) {
         if (el.children.length === 0 && el.innerText.trim() === '✓ Lunas') {
-          el.innerText = '⏳ Belum Jatuh Tempo';
+          el.innerText = '⏳ Belum Bayar';
           el.style.background = '#f5f5f4';
           el.style.color = '#57534e';
         }
