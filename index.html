@@ -2403,6 +2403,34 @@ Terima kasih.
     }, thn);
   };
 </script>
+<script>
+  setInterval(function() {
+    const thnEl = document.getElementById('pilihTahunGlobal');
+    const thnAktif = Number(thnEl ? thnEl.value : 2026);
+    const thnSekarang = new Date().getFullYear();
+    if (thnAktif <= thnSekarang) return;
+
+    const badgeUtama = document.getElementById('badgeTotalPiutangRT');
+    if (badgeUtama && badgeUtama.innerText.includes('Lunas')) {
+      badgeUtama.style.background = '#f5f5f4';
+      badgeUtama.style.color = '#57534e';
+      badgeUtama.style.borderColor = '#d6d3d1';
+      badgeUtama.innerText = '⏳ Periode ' + thnAktif + ' Belum Berjalan';
+    }
+
+    ['listPiutangPaguyuban', 'listKontrolAdminRT'].forEach(function(idWadah) {
+      const wadah = document.getElementById(idWadah);
+      if (!wadah) return;
+      wadah.querySelectorAll('span, div').forEach(function(el) {
+        if (el.children.length === 0 && el.innerText.trim() === '✓ Lunas') {
+          el.innerText = '⏳ Belum Jatuh Tempo';
+          el.style.background = '#f5f5f4';
+          el.style.color = '#57534e';
+        }
+      });
+    });
+  }, 400);
+</script>
 
 </body>
 </html>
